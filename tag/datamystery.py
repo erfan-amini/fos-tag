@@ -608,7 +608,7 @@ def _lobby(room: dict):
         html, url = rooms.board_code_html(PATH, code)
         st.image(rooms.qr_png(url), width=230)
         st.html(html.replace("Type your names, pick a colour and a symbol, enter your numbers.",
-                             "Type both names, pick a colour and a symbol. That is your group."))
+                             "Type both names and pick a colour. That is your group."))
         version = "Short version" if s["version"] == "short" else "Long version"
         st.html(f'<div class="small">{version}: {nq} questions · {"relaxed" if s["speed"] == "relaxed" else "standard"} timing</div>')
         if st.button("Start the case", key="oc_ctl_start", type="primary", icon=":material/play_arrow:", width="stretch",
@@ -879,7 +879,7 @@ def phone(room: dict):
     if pair is None:
         st.html(f'<div class="oc-hero pic small"><div class="in"><div class="k">YEAR 2500 · ROOM {room["code"]}</div>'
                 f'<h1>{TITLE}</h1><p>One phone per group. Type both names.</p></div></div>')
-        rooms.join_form(room, PATH)
+        rooms.join_form(room, PATH, pick_symbol=False)
         return
     st.html(_me_line(room, pair))
     sig = _phone_sig(room, pair["id"])

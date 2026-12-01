@@ -14,6 +14,8 @@ import threading
 import time
 from pathlib import Path
 
+from . import icons
+
 TTL = 24 * 3600                      # a room lives this long after its last change
 CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ"   # no I, L or O: they read badly on a projector
 DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "rooms.json"
@@ -113,8 +115,9 @@ class Store:
         return {p["icon"]: p["label"] for pid, p in room["pairs"].items()
                 if pid != except_pair and p.get("icon")}
 
-    def join(self, code: str, names: list[str], icon: str, color: str) -> tuple[dict | None, str]:
-        """Create or update a pair. Returns (pair, error)."""
+    def join(self, code: str, names: list[str], icon: str | None, color: str) -> tuple[dict | None, str]:
+        """Create or update a pair. Returns (pair, error). icon=None gives the pair a free symbol
+        (or keeps the one it already has), for tools where students do not pick one."""
         names = [n.strip() for n in names if n.strip()]
         if not names:
             return None, "Type at least one name."
@@ -124,7 +127,12 @@ class Store:
 
         def fn(room):
             nonlocal err
+            nonlocal icon
             taken = self.icons_taken(room, except_pair=pid)
+            if icon is None:
+                old = room["pairs"].get(pid)
+                free = [k for k in icons.KEYS if k not in taken]
+                icon = old["icon"] if old else (free[0] if free else icons.KEYS[len(room["pairs"]) % len(icons.KEYS)])
             if icon in taken:
                 err = f"That symbol is taken by {taken[icon]}. Pick another one."
                 return

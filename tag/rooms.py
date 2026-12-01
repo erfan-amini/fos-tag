@@ -161,12 +161,14 @@ def _swatches(chosen: str):
                         st.rerun()
 
 
-def join_form(room: dict, path: str) -> dict | None:
-    """Names, symbol, colour. Returns the pair once joined (also sets ?pair=)."""
+def join_form(room: dict, path: str, pick_symbol: bool = True) -> dict | None:
+    """Names, colour and (unless pick_symbol is False) a symbol. Returns the pair once joined (also sets ?pair=).
+    Without pick_symbol the pair gets a free symbol on joining."""
     store = get_store()
     st.html(f'<div class="card"><h2 class="vt">Join room {room["code"]}'
             f'{(" · " + room["title"]) if room.get("title") else ""}</h2>'
-            f'<p class="lede">Type your names, pick a colour, then a symbol. That is how you show on the board.</p></div>')
+            f'<p class="lede">Type your names, {"pick a colour, then a symbol" if pick_symbol else "then pick a colour"}. '
+            f'That is how you show on the board.</p></div>')
     n1 = st.text_input("Your name", key="n1", placeholder="First name")
     n2 = st.text_input("Partner's name", key="n2", placeholder="First name (leave empty if you work alone)")
     names = [n1, n2]
@@ -176,17 +178,18 @@ def join_form(room: dict, path: str) -> dict | None:
     if existing and "sym" not in st.session_state:
         st.session_state["sym"] = existing["icon"]
         st.session_state["col"] = existing["color"]
-    chosen = st.session_state.get("sym")
+    chosen = st.session_state.get("sym") if pick_symbol else None
     color = st.session_state.get("col", icons.PALETTE[5][1])
-    st.html('<div class="p-head">1 · Your colour</div>')
+    st.html(f'<div class="p-head">{"1 · " if pick_symbol else ""}Your colour</div>')
     _swatches(color)
-    st.html('<div class="p-head">2 · Your symbol</div>')
-    _tile_grid(icons.KEYS, chosen, taken, color, 5)
+    if pick_symbol:
+        st.html('<div class="p-head">2 · Your symbol</div>')
+        _tile_grid(icons.KEYS, chosen, taken, color, 5)
     if chosen:
         st.html(f'<div class="mean-line">You will appear as {icons.badge(chosen, color, " & ".join(n for n in names if n.strip()) or "…")}</div>')
     if existing:
         st.info("Welcome back. We found your earlier entry in this room.", icon=":material/history:")
-    if st.button("Join", type="primary", icon=":material/login:", width="stretch", disabled=not (n1.strip() and chosen)):
+    if st.button("Join", type="primary", icon=":material/login:", width="stretch", disabled=not (n1.strip() and (chosen or not pick_symbol))):
         pair, err = store.join(room["code"], names, chosen, color)
         if err:
             st.html(f'<div class="err">{err}</div>')

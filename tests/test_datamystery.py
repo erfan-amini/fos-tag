@@ -151,3 +151,12 @@ def test_export_rows(tmp_path):
     _, room = make_room(tmp_path, pairs=2)
     rows = L.results_rows(room)
     assert len(rows) == 2 * len(L.question_ids(room))
+
+
+def test_join_without_a_symbol(tmp_path):
+    store, room = make_room(tmp_path, pairs=0)
+    a, err = store.join(room["code"], ["Ana", "Ben"], None, "#1F5AA6")
+    b, _ = store.join(room["code"], ["Cleo", "Dev"], None, "#1F5AA6")
+    assert not err and a["icon"] and b["icon"] and a["icon"] != b["icon"]
+    again, _ = store.join(room["code"], ["Ana", "Ben"], None, "#E03131")      # rejoin keeps the symbol
+    assert again["icon"] == a["icon"] and again["color"] == "#E03131"
