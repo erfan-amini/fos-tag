@@ -160,3 +160,32 @@ def test_join_without_a_symbol(tmp_path):
     assert not err and a["icon"] and b["icon"] and a["icon"] != b["icon"]
     again, _ = store.join(room["code"], ["Ana", "Ben"], None, "#E03131")      # rejoin keeps the symbol
     assert again["icon"] == a["icon"] and again["color"] == "#E03131"
+
+
+def test_every_screen_builds(tmp_path):
+    """Walk both versions step by step (revealing each question) and build what the host and a student see."""
+    import json
+    from tag import datamystery as D
+
+    for version in ("short", "long"):
+        store, room = make_room(tmp_path, version=version, pairs=2)
+        pid = L.players(room)[0]
+        assert D._view(room, pid, host=False)["kind"] == "lobby"
+        L.start(room, 0)
+        for i in range(len(L.steps(room))):
+            L.go_to(room, i, 0)
+            kind, x = L.step(room)
+            if kind == "q":
+                qs = room["oc"]["qs"][x]
+                q = C.BY_ID[x]
+                val = "1" if q["kind"] == "num" else q.get("ans", 0)
+                L.submit(room, pid, x, val, qs["start"] + 1)
+                L.reveal(room, x, qs["start"] + 2)
+            host = {**D._base_data(room), "view": D._view(room, None, host=True), "groups": D._groups(room)}
+            st = {**D._base_data(room), "view": D._view(room, pid, host=False)}
+            json.dumps(host), json.dumps(st)
+            assert host["view"]["kind"] == ("q" if kind == "q" else kind)
+            assert sum(f["state"] == "open" for f in host["trail"]) == 1
+        assert [f["state"] for f in host["trail"]] == ["restored"] * 5 + ["open"]
+        assert len(D._archive(room)) >= 8
+        assert D._jump_labels(room)[-1].startswith("Case closed")

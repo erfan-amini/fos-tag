@@ -49,8 +49,8 @@ CARDS = [
      "handle sanctions, then debrief.", "/diplomacy", "castle_bravo.jpg"),
     ("Molecules and Life", "Debate", "Two teams argue a resolution. The panel votes For or Against before and after, "
      "and reacts from their phones in between.", "/debate", "debate_athens_s.jpg"),
-    ("Climate and Us", "Data Mystery", "Year 2500: pairs restore four journal files and judge three suspects for "
-     "the rise in CO₂. Timed questions, points for speed.", "/data-mystery", "oc_volcano.jpg"),
+    ("Climate and Us", "Data Mystery", "Year 2500: pairs restore four corrupted journal files on their laptops and "
+     "judge three suspects for the rise in CO₂. Timed questions, points for speed.", "/data-mystery", "oc_volcano.jpg"),
 ]
 
 

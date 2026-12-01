@@ -2,7 +2,7 @@
 
 One app, six things: a timer for the room, two live class-data activities that pairs
 feed from their phones (Two-Point Threshold, Ballooniverse), the Nuclear Diplomacy
-simulation, a live Debate with a voting panel, and Data Mystery, a Kahoot-style case. Run locally with:  streamlit run streamlit_app.py
+simulation, a live Debate with a voting panel, and Data Mystery, a timed investigation (students join at /dm). Run locally with:  streamlit run streamlit_app.py
 """
 from pathlib import Path
 
@@ -21,5 +21,6 @@ pages = [
     st.Page(diplomacy.render, title="Nuclear Diplomacy", url_path="diplomacy"),
     st.Page(debate.render, title="Debate", url_path="debate"),
     st.Page(datamystery.render, title="Data Mystery", url_path="data-mystery"),
+    st.Page(datamystery.render_student, title="Data Mystery", url_path="dm"),
 ]
 st.navigation(pages, position="hidden").run()

@@ -10,7 +10,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-OUT = Path(__file__).resolve().parent.parent / "assets" / "img"
+OUT = Path(__file__).resolve().parent.parent / "static" / "dm"
 # label, low, high, mean (per mil), kind (for colour), hidden-as
 ROWS = [
     ("Non-marine carbonates", -33, -29, -31, "rock", None),

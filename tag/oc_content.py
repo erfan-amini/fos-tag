@@ -85,6 +85,49 @@ CASES = {
 
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
+# The investigation screens: the boot lines, the file trail and the journal text each file types out.
+BOOT = ["BIOS CHECK ............ OK", "MOUNTING COLUMBIA_SERVER_V7.2 ............ OK",
+        "SCANNING SECTOR 7 ............ 4 CORRUPTED JOURNAL FILES FOUND"]
+
+FILES = [
+    {"key": "intro", "file": "INTRO.LOG", "title": "A recovered file", "color": "slate"},
+    {"key": "e1", "file": "JOURNAL_ENTRY_1.LOG", "title": "The isotope fingerprint", "color": "moss"},
+    {"key": "e2", "file": "JOURNAL_ENTRY_2.LOG", "title": "Where the carbon comes from", "color": "tan"},
+    {"key": "e3", "file": "JOURNAL_ENTRY_3.LOG", "title": "The Antarctic ice core", "color": "ice"},
+    {"key": "e4", "file": "JOURNAL_ENTRY_4.LOG", "title": "Mount Pinatubo, 1991", "color": "rust"},
+    {"key": "verdict", "file": "CASE_FILE.LOG", "title": "The verdict", "color": "gold"},
+]
+
+# Lab-notebook voice. These paragraphs set up each file without giving away its answers.
+JOURNAL = {
+    1: ["Finally done plotting every δ¹³C and Δ¹⁴C measurement from the stations.",
+        "A reminder for the lab. Carbon comes in three isotopes: ¹²C (about 99%), ¹³C (about 1%) and a trace of "
+        "radioactive ¹⁴C. Plants take up the light ¹²C more easily than ¹³C.",
+        "δ¹³C compares a sample with a reference standard, in parts per thousand (‰). Nearly everything on Earth has "
+        "a negative δ¹³C, so we watch how the value changes over time.",
+        "Δ¹⁴C does the same for ¹⁴C. The capital Δ means the value is corrected, so it tracks only how much ¹⁴C is "
+        "left. ¹⁴C decays with a half-life of about 5,700 years.",
+        "The records come from Mauna Loa, Hawaii, and from the South Pole. Study the trends before you answer."],
+    2: ["Turns out I had more analysis to do. The lab finished measuring isotopes in many carbon-bearing materials.",
+        "The table in the archive lists δ¹³C and Δ¹⁴C for each source. The spectrum chart shows how the δ¹³C values "
+        "compare across sources.",
+        "We already know what is happening to the air. Now match it to a source.",
+        "One more note: ¹⁴C is radioactive. Anything millions of years old has essentially none left."],
+    3: ["Back from Antarctica. It was brutally cold, but we got the core.",
+        "Air bubbles trapped in the ice are a proxy for the atmosphere at the time each bubble sealed. Deeper ice "
+        "holds older air.",
+        "I set our ice-core record next to the Mauna Loa record. The question for this file: how fast is CO₂ rising "
+        "now, compared with the fastest natural rise in the ice?",
+        "Assume a constant rate over each stretch: rate = change in CO₂ ÷ number of years."],
+    4: ["Notes from today's lab talk on Mount Pinatubo, in the Philippines.",
+        "In 1991 Pinatubo blasted about 20 million tons of sulfur dioxide 35 to 40 km up, into the stratosphere. "
+        "The SO₂ formed sulfate aerosol: bright particles that reflect sunlight back to space.",
+        "Climate models predicted a few years of global cooling. Observations from 1991 to 1994 tested the prediction.",
+        "Volcanoes also release CO₂. Could eruptions like this one add up to the rise we see?"],
+}
+VERDICT_TEXT = ["Every journal file is restored. Time to close the case.",
+                "Weigh the isotope fingerprint, the speed of the rise and the scale of the emissions."]
+
 # Answer windows in seconds (before the room's speed setting).
 T_POLL, T_IDEA, T_READ, T_CALC = 20, 25, 45, 75
 
