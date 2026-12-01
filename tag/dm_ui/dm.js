@@ -479,7 +479,7 @@ function drawBar(app) {
     } }, '⛶'));
     right.append(el('button', { class: 'chip icon', title: 'Room menu', onclick: () => openOverlay(app, { kind: 'menu' }) }, '☰'));
   }
-  bar.append(el('a', { class: 'brand', href: d.role === 'host' ? '/' : '#', onclick: d.role === 'host' ? null : (e) => e.preventDefault() },
+  bar.append(el('a', { class: 'brand', href: d.role === 'host' ? '/' : '#', target: d.role === 'host' ? '_top' : null, onclick: d.role === 'host' ? null : (e) => e.preventDefault() },
     el('span', {}, 'DATA MYSTERY')), trail, right);
   tickClock(app);
   const here = trail.querySelector('.here'); if (here) here.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -906,7 +906,7 @@ function drawOverlay(app) {
         el('button', { class: 'mi', onclick: () => { app.send('lobby'); closeOverlay(app); } }, 'Back to the lobby (keeps the points)'),
         sure('clear', 'Clear all answers and points', 'clear'),
         sure('close', 'Close this room for good', 'close_room'),
-        el('a', { class: 'mi', href: '/' }, 'FroSci Seminar Kit home')));
+        el('a', { class: 'mi', href: '/', target: '_top' }, 'FroSci Seminar Kit home')));
   }
   box.append(body);
 }
@@ -932,7 +932,7 @@ function drawSetup(app, d) {
   fillRecent(app, recent, d);
   term.append(
     el('div', { class: 'panel' },
-      el('div', { class: 'ph' }, el('span', {}, 'COLUMBIA_SERVER_V7.2 · SESSION: LEAD ARCHAEOLOGIST'), el('a', { href: '/' }, '← HOME')),
+      el('div', { class: 'ph' }, el('span', {}, 'COLUMBIA_SERVER_V7.2 · SESSION: LEAD ARCHAEOLOGIST'), el('a', { href: '/', target: '_top' }, '← HOME')),
       el('div', { class: 'pb' },
         el('div', { class: 'title' }, el('small', {}, 'CLIMATE AND US · YEAR 2500'), el('h1', {}, 'Data Mystery')),
         boot,

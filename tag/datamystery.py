@@ -35,7 +35,7 @@ PATH = "data-mystery"
 JOIN_PATH = "dm"
 KIND = "datamystery"
 TITLE = C.TITLE
-STATIC = "/app/static/dm/"
+STATIC = "app/static/dm/"      # relative: on Streamlit Cloud the app runs under /~/+/
 UI = Path(__file__).resolve().parent / "dm_ui"
 
 _component = st.components.v2.component(
