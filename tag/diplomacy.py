@@ -22,7 +22,7 @@ from tag.game import (ATTACK_TABLE, COUNTRIES, MAX_MOVE, NAMES, RULES_BY_COUNTRY
 
 
 HERE = Path(__file__).resolve().parent.parent
-REPO = "https://github.com/erfan-amini/fos-tag"
+REPO = "https://github.com/erfan-amini/frosci-seminar-kit"
 COLORS = {"US": "#2a78d6", "IN": "#eb6834", "PK": "#1baf7a", "CN": "#eda100", "RU": "#e87ba4"}
 SOURCE_COLORS = {"Starting GPR": "#c3c2b7", "Rules tripped": "#2a78d6",
                  "Ignored sanctions": "#eb6834", "Terrorist attacks": "#1baf7a"}
