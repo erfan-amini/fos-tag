@@ -14,6 +14,7 @@ TRIP = {
     "subtitle": "Frontiers of Science at the American Museum of Natural History",
     "day": "Friday, December 4",
     "hero": "web_hero_night.jpg",
+    "countdown": "10:00",                      # the countdown runs to the moment we go in
 }
 
 UNITS = {

@@ -80,6 +80,8 @@
 .am .countdown .cd b { display: block; font: 700 28px/1.05 var(--head); }
 .am .countdown .cd small { color: var(--mute); font-size: 12px; }
 .am .countdown .cd.wide { display: flex; align-items: baseline; gap: 10px; }
+.am .countdown { flex-wrap: wrap; align-items: center; }
+.am .countdown .cd-to { flex-basis: 100%; color: var(--mute); font-size: 13px; line-height: 1.3; margin-top: -4px; }
 .am .cta { display: flex; flex-wrap: wrap; gap: 10px; }
 .am .block { margin-top: 26px; }
 .am .block.two { display: grid; gap: 14px; }

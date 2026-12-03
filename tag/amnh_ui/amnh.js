@@ -204,14 +204,16 @@ function drawMain(app, opts = {}) {
 /* ---------------------------------------------------------------- Today */
 function drawCountdown(app, box) {
   const d = app.data, s = status(d);
-  const target = Date.parse(`${d.trip.date}T${d.timeline[0].t}:00-05:00`);
+  const to = d.trip.countdown || d.timeline[0].t;
+  const target = Date.parse(`${d.trip.date}T${to}:00-05:00`);
   let left = Math.max(0, target - Date.now());
   const days = Math.floor(left / 864e5); left -= days * 864e5;
   const hrs = Math.floor(left / 36e5); left -= hrs * 36e5;
   const mins = Math.floor(left / 6e4);
   box.innerHTML = '';
-  if (s.mode === 'before' || s.mode === 'soon') {
+  if (target > Date.now()) {
     for (const [n, l] of [[days, 'days'], [hrs, 'hours'], [mins, 'min']]) box.append(el('div', { class: 'cd' }, el('b', {}, n), el('small', {}, l)));
+    box.append(el('div', { class: 'cd-to' }, `until we go in at ${fmt12(to)} ${ampm(to)}`));
   } else {
     box.append(el('div', { class: 'cd wide' }, el('b', {}, s.mode === 'live' ? 'Today!' : '✓'), el('small', {}, s.mode === 'live' ? 'we are at the museum' : 'trip done')));
   }
@@ -239,7 +241,7 @@ function viewToday(app) {
   wrap.append(el('section', { class: 'hero', style: { backgroundImage: `url('${img(app, d.trip.hero)}')` } },
     el('div', { class: 'hero-in' },
       el('div', { class: 'kicker' }, 'Frontiers of Science · Field trip'),
-      el('h1', {}, 'A day among stars, stones and whales'),
+      el('h1', {}, 'A day among stars, stones and a changing climate'),
       el('p', { class: 'sub' }, `${d.trip.day} · American Museum of Natural History`),
       cd,
       el('div', { class: 'cta' },
