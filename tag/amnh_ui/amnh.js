@@ -358,7 +358,7 @@ function closeSheet(app, fromPop) {
 }
 function creditTag(app, f) {
   const c = app.data.credits[f];
-  if (!c) return el('span', { class: 'cr' }, 'Photo: FroSci');
+  if (!c) return el('span', { class: 'cr' }, 'Photo: E. Amini');
   return el('a', { class: 'cr', href: c.page, target: '_blank', rel: 'noopener' }, `Photo: ${c.artist || 'Wikimedia Commons'} · ${c.license}`);
 }
 function confetti(btn) {
@@ -534,7 +534,7 @@ function viewInfo(app) {
     }))));
   const cr = el('ul', { class: 'credits' }, Object.entries(d.credits).map(([f, c]) => el('li', {},
     el('a', { href: c.page, target: '_blank', rel: 'noopener' }, c.title.replace(/^File:/, '')), ` · ${c.artist || 'Unknown'} · ${c.license}`)));
-  wrap.append(el('section', { class: 'glass' }, el('h3', {}, 'Photo credits'), el('p', { class: 'muted' }, d.own_credit),
+  wrap.append(el('section', { class: 'glass credits-sec' }, el('h3', {}, 'Photo credits'), el('p', { class: 'muted' }, d.own_credit),
     el('p', { class: 'muted' }, 'Other photos from Wikimedia Commons, used under their licenses:'), cr,
     el('p', { class: 'muted' }, 'Facts from amnh.org and the signs in the halls. Map © OpenStreetMap contributors.')));
   return wrap;

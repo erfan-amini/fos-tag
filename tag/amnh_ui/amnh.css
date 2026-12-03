@@ -180,7 +180,7 @@
 .am .car::-webkit-scrollbar { display: none; }
 .am .slide { position: relative; flex: 0 0 100%; scroll-snap-align: center; aspect-ratio: 4 / 3; max-height: 62vh; }
 .am .slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.am .slide .cr { position: absolute; left: 10px; bottom: 10px; font-size: 10.5px; color: rgba(255,255,255,.85); background: rgba(0,0,0,.45); padding: 2px 8px; border-radius: 8px; text-decoration: none; max-width: 80%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.am .slide .cr { position: absolute; left: 8px; bottom: 8px; font-size: 8.5px; line-height: 1.3; color: rgba(255,255,255,.8); background: rgba(0,0,0,.4); padding: 1px 6px; border-radius: 6px; text-decoration: none; max-width: 80%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .am .dots { position: absolute; bottom: 12px; right: 12px; display: flex; gap: 6px; }
 .am .dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.45); transition: .2s; }
 .am .dots i.on { background: #fff; width: 18px; border-radius: 6px; }
@@ -295,5 +295,6 @@
 .am .ubox small { display: block; color: var(--mute); }
 .am .ulinks { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
 .am .ulinks button { border: 0; background: rgba(255,255,255,.08); border-radius: 8px; padding: 3px 7px; font-size: 12px; text-align: left; }
-.am .credits { margin: 6px 0; padding-left: 18px; font-size: 12.5px; color: var(--mute); display: grid; gap: 3px; }
+.am .credits { margin: 6px 0; padding-left: 18px; font-size: 10.5px; color: var(--mute); display: grid; gap: 3px; }
 .am .credits a { color: #cfe3ff; }
+.am .credits-sec p { font-size: 11px; line-height: 1.45; }
