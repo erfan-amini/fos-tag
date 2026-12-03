@@ -219,6 +219,33 @@ function drawCountdown(app, box) {
   }
 }
 
+function showA2hs(app) {
+  const ua = navigator.userAgent || '';
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const android = /Android/.test(ua);
+  const inApp = /Instagram|FBAN|FBAV|GSA\/|Line\/|Snapchat|LinkedInApp|GmailApp/.test(ua);
+  const iosSteps = el('ol', {},
+    el('li', {}, 'Tap the ', el('b', {}, 'Share'), ' button (the square with an arrow pointing up).'),
+    el('li', {}, 'Scroll down and tap ', el('b', {}, 'Add to Home Screen'), '.'),
+    el('li', {}, 'Name it ', el('b', {}, 'Museum Day'), ' and tap ', el('b', {}, 'Add'), '.'));
+  const androidSteps = el('ol', {},
+    el('li', {}, 'Tap the menu ', el('b', {}, '⋮'), ' at the top right of Chrome.'),
+    el('li', {}, 'Tap ', el('b', {}, 'Add to Home screen'), '.'),
+    el('li', {}, 'Name it ', el('b', {}, 'Museum Day'), ' and tap ', el('b', {}, 'Add'), '.'));
+  const close = () => pop.remove();
+  const pop = el('div', { class: 'a2hs-pop', onclick: (e) => { if (e.target === pop) close(); } },
+    el('div', { class: 'a2hs-card' },
+      el('button', { class: 'x', 'aria-label': 'Close', onclick: close }, '✕'),
+      el('h3', {}, 'Museum Day on your home screen'),
+      el('p', { class: 'muted' }, 'One tap on the icon opens the guide tomorrow, even without this link.'),
+      inApp ? el('p', { class: 'warn' }, ios ? 'First open this page in Safari: tap ••• or the compass icon, then “Open in Safari”.' : 'First open this page in Chrome: tap ⋮, then “Open in Chrome”.') : null,
+      ios ? el('div', {}, el('h4', {}, 'iPhone (Safari)'), iosSteps)
+        : android ? el('div', {}, el('h4', {}, 'Android (Chrome)'), androidSteps)
+        : el('div', {}, el('h4', {}, 'iPhone (Safari)'), iosSteps, el('h4', {}, 'Android (Chrome)'), androidSteps),
+      el('button', { class: 'btn primary wide', onclick: () => { LS.set('am_a2hs_hide', true); close(); const b = app.am.querySelector('.a2hs'); if (b) b.remove(); } }, 'Done')));
+  app.am.append(pop);
+}
+
 function nextStop(app) {
   const d = app.data;
   return d.stops.find((s) => !app.found.has(s.id)) || d.stops[0];
@@ -238,6 +265,11 @@ function viewToday(app) {
   const cd = el('div', { class: 'countdown' });
   const n = app.found.size, tot = d.stops.length;
   const nx = nextStop(app);
+  if (app.touch && !LS.get('am_a2hs_hide', false)) {
+    wrap.append(el('div', { class: 'a2hs' },
+      el('button', { class: 'a2hs-go', onclick: () => showA2hs(app) }, el('span', { class: 'ic' }, '📲'), 'Add Museum Day to your home screen'),
+      el('button', { class: 'a2hs-x', 'aria-label': 'Hide', onclick: (e) => { LS.set('am_a2hs_hide', true); e.currentTarget.parentElement.remove(); } }, '✕')));
+  }
   wrap.append(el('section', { class: 'hero', style: { backgroundImage: `url('${img(app, d.trip.hero)}')` } },
     el('div', { class: 'hero-in' },
       el('div', { class: 'kicker' }, 'Frontiers of Science · Field trip'),
@@ -252,6 +284,7 @@ function viewToday(app) {
   // the day and the route in one timeline: each time block lists its stops, one per row
   const tl = el('ol', { class: 'timeline' });
   d.timeline.forEach((x, i) => {
+    if (x.day_page === false) return;
     const part = x.go && x.go.startsWith('part:') ? d.parts.find((p) => p.id === x.go.slice(5)) : null;
     const one = x.go && x.go.startsWith('stop:') ? d.stops.find((s) => s.id === x.go.slice(5)) : null;
     const stops = part ? d.stops.filter((s) => s.part === part.id) : [];

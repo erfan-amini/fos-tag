@@ -409,3 +409,22 @@
   .am .vw:hover { color: var(--ink); border-color: rgba(255,255,255,.3); }
 }
 .am.phone .tl-stops.flat { margin-left: 0; }
+
+/* add to home screen: a slim banner at the top of The day, and the steps in a card */
+.am .a2hs { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; padding: 4px 4px 4px 6px; border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255,210,122,.18), rgba(110,198,255,.12)); border: 1px solid rgba(255,210,122,.45); }
+.am .a2hs-go { flex: 1; display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 8px 6px; text-align: left; font: 600 14.5px var(--head); color: var(--ink); }
+.am .a2hs-go .ic { font-size: 20px; }
+.am .a2hs-x { flex: none; width: 36px; height: 36px; border-radius: 12px; border: 0; background: rgba(255,255,255,.08); color: var(--mute); font-size: 14px; }
+.am .a2hs-pop { position: fixed; inset: 0; z-index: 70; background: rgba(3,5,16,.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
+.am .a2hs-card { position: relative; width: 100%; max-width: 456px; max-height: 88vh; overflow-y: auto; padding: 22px 18px 18px; border-radius: 24px;
+  background: linear-gradient(180deg, #121a42, #0a0f2b); border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.6); margin-bottom: env(safe-area-inset-bottom); }
+.am.badge-safe .a2hs-card { margin-bottom: 52px; }
+.am .a2hs-card .x { position: absolute; right: 12px; top: 12px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255,255,255,.1); color: var(--ink); }
+.am .a2hs-card h3 { margin: 0 40px 4px 0; font: 700 20px/1.2 var(--head); }
+.am .a2hs-card h4 { margin: 14px 0 6px; font: 600 13px var(--head); text-transform: uppercase; letter-spacing: .1em; color: var(--sky); }
+.am .a2hs-card p { margin: 0 0 6px; font-size: 14px; }
+.am .a2hs-card .warn { padding: 8px 10px; border-radius: 12px; background: rgba(255,143,107,.14); border: 1px solid rgba(255,143,107,.4); }
+.am .a2hs-card ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; font-size: 15px; }
+.am .a2hs-card .btn { margin-top: 16px; }
