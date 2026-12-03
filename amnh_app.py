@@ -9,6 +9,6 @@ import streamlit as st
 
 from tag import amnh
 
-st.set_page_config(page_title="Museum Day · FroSci at the AMNH", page_icon=str(Path(__file__).parent / "assets" / "img" / "crown.png"),
+st.set_page_config(page_title="FroSci", page_icon=str(Path(__file__).parent / "assets" / "img" / "crown.png"),
                    layout="wide", initial_sidebar_state="collapsed")
 st.navigation([st.Page(amnh.render, title="Museum Day", url_path="", default=True)], position="hidden").run()

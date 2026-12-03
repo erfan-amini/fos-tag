@@ -72,8 +72,51 @@ function status(d) {
 }
 
 /* ---------------------------------------------------------------- the app */
+/* The name a phone suggests when a student adds the guide to the home screen.
+   Streamlit Cloud's outer page is titled "... · Streamlit" and links a manifest named "Streamlit".
+   The app frame has the same origin as that page, so the guide renames both while it is on screen:
+   iPhones read the apple-mobile-web-app-title tag (then the title), Android Chrome reads the manifest. */
+const HOME_NAME = 'FroSci';
+function setHomeName(root, name) {
+  let W = window;
+  try { if (window.top !== window.self && window.top.document) W = window.top; } catch (e) { W = window; }
+  const D = W.document;
+  try { if (D.__amHome) D.__amHome.undo(); } catch (e) { /* the old frame is gone */ }
+  try {
+    const added = [];
+    const meta = (n) => { let m = D.querySelector(`meta[name="${n}"]`); if (!m) { m = D.createElement('meta'); m.setAttribute('name', n); D.head.append(m); added.push(m); } m.setAttribute('content', name); };
+    meta('apple-mobile-web-app-title');
+    meta('application-name');
+    const link = D.querySelector('link[rel="manifest"]');
+    const oldHref = link ? link.getAttribute('href') : null;
+    let blobUrl = null;
+    if (link) {
+      const page = W.location.href.split('#')[0];
+      const icon = new URL('favicon_512.png', link.href).href;
+      const man = { name, short_name: name, start_url: page, scope: W.location.origin + '/', display: 'standalone',
+        theme_color: '#ffffff', background_color: '#ffffff', icons: [{ src: icon, type: 'image/png', sizes: '512x512' }] };
+      blobUrl = W.URL.createObjectURL(new W.Blob([JSON.stringify(man)], { type: 'application/manifest+json' }));
+      link.setAttribute('href', blobUrl);
+    }
+    const fix = () => { if (D.title !== name) D.title = name; };
+    fix();
+    const obs = new MutationObserver(() => { if (!root.isConnected) { state.undo(); return; } fix(); });
+    obs.observe(D.head, { subtree: true, childList: true, characterData: true });
+    // Leaving the guide (another page of the Seminar Kit) puts Streamlit's own name back.
+    const state = { undo: () => {
+      obs.disconnect();
+      added.forEach((m) => m.remove());
+      if (link && oldHref) link.setAttribute('href', oldHref);
+      if (blobUrl) try { W.URL.revokeObjectURL(blobUrl); } catch (e) { /* ignore */ }
+      if (D.__amHome === state) D.__amHome = null;
+    } };
+    D.__amHome = state;
+  } catch (e) { /* the phone falls back to the page title */ }
+}
+
 function makeApp(root) {
   if (!document.getElementById('am-fonts')) document.head.append(el('link', { id: 'am-fonts', rel: 'stylesheet', href: FONTS }));
+  setHomeName(root, HOME_NAME);
   const app = { root, data: null, tab: ['today', 'map', 'ask', 'info'].includes(LS.get('am_tab', 'today')) ? LS.get('am_tab', 'today') : 'today', found: new Set(LS.get('am_found', [])), sheet: null,
     map: null, pendingQ: null, setTrigger: null, sig: {}, draft: '' };
   const am = el('div', { class: 'am' });
@@ -227,17 +270,17 @@ function showA2hs(app) {
   const iosSteps = el('ol', {},
     el('li', {}, 'Tap the ', el('b', {}, 'Share'), ' button (the square with an arrow pointing up).'),
     el('li', {}, 'Scroll down and tap ', el('b', {}, 'Add to Home Screen'), '.'),
-    el('li', {}, 'Name it ', el('b', {}, 'Museum Day'), ' and tap ', el('b', {}, 'Add'), '.'));
+    el('li', {}, 'Keep the name ', el('b', {}, HOME_NAME), ' and tap ', el('b', {}, 'Add'), '.'));
   const androidSteps = el('ol', {},
     el('li', {}, 'Tap the menu ', el('b', {}, '⋮'), ' at the top right of Chrome.'),
     el('li', {}, 'Tap ', el('b', {}, 'Add to Home screen'), '.'),
-    el('li', {}, 'Name it ', el('b', {}, 'Museum Day'), ' and tap ', el('b', {}, 'Add'), '.'));
+    el('li', {}, 'Keep the name ', el('b', {}, HOME_NAME), ' and tap ', el('b', {}, 'Add'), '.'));
   const close = () => pop.remove();
   const pop = el('div', { class: 'a2hs-pop', onclick: (e) => { if (e.target === pop) close(); } },
     el('div', { class: 'a2hs-card' },
       el('button', { class: 'x', 'aria-label': 'Close', onclick: close }, '✕'),
       el('h3', {}, 'Museum Day on your home screen'),
-      el('p', { class: 'muted' }, 'One tap on the icon opens the guide tomorrow, even without this link.'),
+      el('p', { class: 'muted' }, `The ${HOME_NAME} icon opens the guide tomorrow, even without this link.`),
       inApp ? el('p', { class: 'warn' }, ios ? 'First open this page in Safari: tap ••• or the compass icon, then “Open in Safari”.' : 'First open this page in Chrome: tap ⋮, then “Open in Chrome”.') : null,
       ios ? el('div', {}, el('h4', {}, 'iPhone (Safari)'), iosSteps)
         : android ? el('div', {}, el('h4', {}, 'Android (Chrome)'), androidSteps)
