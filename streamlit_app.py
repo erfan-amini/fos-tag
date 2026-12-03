@@ -8,7 +8,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from tag import balloon, datamystery, debate, diplomacy, home, timer, tpt
+from tag import amnh, balloon, datamystery, debate, diplomacy, home, timer, tpt
 
 st.set_page_config(page_title="FroSci Seminar Kit", page_icon=str(Path(__file__).parent / "assets" / "img" / "crown.png"),
                    layout="wide", initial_sidebar_state="expanded")
@@ -22,5 +22,6 @@ pages = [
     st.Page(debate.render, title="Debate", url_path="debate"),
     st.Page(datamystery.render, title="Data Mystery", url_path="data-mystery"),
     st.Page(datamystery.render_student, title="Data Mystery", url_path="dm"),
+    st.Page(amnh.render, title="Museum Day", url_path="amnh"),
 ]
 st.navigation(pages, position="hidden").run()

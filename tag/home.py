@@ -51,6 +51,8 @@ CARDS = [
      "and reacts from their phones in between.", "/debate", "debate_athens_s.jpg"),
     ("Climate and Us", "Data Mystery", "Year 2500: pairs restore four corrupted journal files on their laptops and "
      "judge three suspects for the rise in CO₂. Timed questions, points for speed.", "/data-mystery", "oc_volcano.jpg"),
+    ("Field trip", "Museum Day", "The student guide to our day at the American Museum of Natural History: the route, "
+     "a live timeline, maps, lunch and an AI guide.", "/amnh", "amnh_card.jpg"),
 ]
 
 

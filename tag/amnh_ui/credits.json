@@ -1,0 +1,114 @@
+{
+ "bigbang": {
+  "file": "web_bigbang.jpg",
+  "title": "File:HaydenBigBangTheaterInterior.jpg",
+  "artist": "DanielPenfield",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:HaydenBigBangTheaterInterior.jpg"
+ },
+ "bigbang_exit": {
+  "file": "web_bigbang_exit.jpg",
+  "title": "File:HaydenBigBangTheaterExit.jpg",
+  "artist": "DanielPenfield",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:HaydenBigBangTheaterExit.jpg"
+ },
+ "planet_earth": {
+  "file": "web_planet_earth.jpg",
+  "title": "File:David S. and Ruth L. Gottesman Hall of Planet Earth.jpg",
+  "artist": "Vic",
+  "license": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:David_S._and_Ruth_L._Gottesman_Hall_of_Planet_Earth.jpg"
+ },
+ "ahnighito": {
+  "file": "web_ahnighito.jpg",
+  "title": "File:Ahnighito AMNH, 34 tons meteorite.jpg",
+  "artist": "Flickr user (see link)",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Ahnighito_AMNH,_34_tons_meteorite.jpg"
+ },
+ "star_india": {
+  "file": "web_star_india.jpg",
+  "title": "File:Star Of India Sapphire 1.jpg",
+  "artist": "Vic",
+  "license": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Star_Of_India_Sapphire_1.jpg"
+ },
+ "geodes": {
+  "file": "web_geodes.jpg",
+  "title": "File:Geodes at the American Museum of Natural History.jpg",
+  "artist": "Mike Peel",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Geodes_at_the_American_Museum_of_Natural_History.jpg"
+ },
+ "human_origins": {
+  "file": "web_human_origins.jpg",
+  "title": "File:Anne and Bernard Spitzer Hall of Human Origins.jpg",
+  "artist": "Vic",
+  "license": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Anne_and_Bernard_Spitzer_Hall_of_Human_Origins.jpg"
+ },
+ "whale": {
+  "file": "web_whale.jpg",
+  "title": "File:Model of a blue whale in the Museum of Natural History, New York 2010.JPG",
+  "artist": "Roland Arhelger",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Model_of_a_blue_whale_in_the_Museum_of_Natural_History,_New_York_2010.JPG"
+ },
+ "titanosaur": {
+  "file": "web_titanosaur.jpg",
+  "title": "File:AMNHTitanosaur.jpg",
+  "artist": "D. Benjamin Miller",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:AMNHTitanosaur.jpg"
+ },
+ "trex": {
+  "file": "web_trex.jpg",
+  "title": "File:Tyrannosaurus rex at the American Museum of Natural History.jpg",
+  "artist": "Ryan Schwark",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Tyrannosaurus_rex_at_the_American_Museum_of_Natural_History.jpg"
+ },
+ "subway": {
+  "file": "web_subway.jpg",
+  "title": "File:81st Street-Museum of Natural History station mosaic, New York City, November 2024.jpg",
+  "artist": "NevinThompson",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:81st_Street-Museum_of_Natural_History_station_mosaic,_New_York_City,_November_2024.jpg"
+ },
+ "hero_night": {
+  "file": "web_hero_night.jpg",
+  "title": "File:Hayden planetarium at night.jpg",
+  "artist": "Alfred Gracombe",
+  "license": "CC BY 2.5",
+  "page": "https://commons.wikimedia.org/wiki/File:Hayden_planetarium_at_night.jpg"
+ },
+ "scales": {
+  "file": "web_scales.jpg",
+  "title": "File:Rose center scales of the universe.jpg",
+  "artist": "Simeon87",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Rose_center_scales_of_the_universe.jpg"
+ },
+ "biodiversity": {
+  "file": "web_biodiversity.jpg",
+  "title": "File:American Museum of Natural History Biodiversity Hall anagoria.JPG",
+  "artist": "Anagoria",
+  "license": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:American_Museum_of_Natural_History_Biodiversity_Hall_anagoria.JPG"
+ },
+ "lucy": {
+  "file": "web_lucy.jpg",
+  "title": "File:Lucy at the American Museum of Natural History.jpg",
+  "artist": "Mike Peel",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Lucy_at_the_American_Museum_of_Natural_History.jpg"
+ },
+ "rose_day": {
+  "file": "web_rose_day.jpg",
+  "title": "File:Rose Center for Earth and Space at AMNH.jpg",
+  "artist": "Ryan Schwark",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Rose_Center_for_Earth_and_Space_at_AMNH.jpg"
+ }
+}
