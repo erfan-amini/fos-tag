@@ -21,14 +21,16 @@ jobs:
         run: |
           pip install playwright
           playwright install --with-deps chromium
-      - name: Open both addresses
-        # the same app is deployed twice (streamlit_app.py and seminar_kit_app.py);
-        # up to three tries each, a minute apart, so one slow start does not count as a miss
+      - name: Open both apps
+        # the Seminar Kit (seminar_kit_app.py) and Museum Day (amnh_app.py), each with the words
+        # it shows once it has rendered; up to three tries each, a minute apart,
+        # so one slow start does not count as a miss
         run: |
           ok=0
-          for url in https://fos-ict.streamlit.app/ https://frosci-seminar-kit.streamlit.app/; do
+          for pair in "https://frosci-seminar-kit.streamlit.app/|Seminar Kit" "https://frosci-museum.streamlit.app/|Museum Day"; do
+            url="${pair%%|*}"; mark="${pair#*|}"
             for i in 1 2 3; do
-              if python tools/keepalive.py "$url"; then ok=$((ok + 1)); break; fi
+              if python tools/keepalive.py "$url" "$mark"; then ok=$((ok + 1)); break; fi
               sleep 60
             done
           done
