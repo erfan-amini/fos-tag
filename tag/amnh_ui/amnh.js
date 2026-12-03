@@ -9,8 +9,7 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;6
 const LEAFLET_CSS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
 const LEAFLET_JS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
 const TABS = [
-  { id: 'today', label: 'Today', icon: '◷' },
-  { id: 'route', label: 'Route', icon: '✦' },
+  { id: 'today', label: 'The day', icon: '◷' },
   { id: 'map', label: 'Map', icon: '⌖' },
   { id: 'ask', label: 'Ask AI', icon: '✧' },
   { id: 'info', label: 'Lunch & info', icon: '☰' },
@@ -75,7 +74,7 @@ function status(d) {
 /* ---------------------------------------------------------------- the app */
 function makeApp(root) {
   if (!document.getElementById('am-fonts')) document.head.append(el('link', { id: 'am-fonts', rel: 'stylesheet', href: FONTS }));
-  const app = { root, data: null, tab: LS.get('am_tab', 'today'), found: new Set(LS.get('am_found', [])), sheet: null,
+  const app = { root, data: null, tab: ['today', 'map', 'ask', 'info'].includes(LS.get('am_tab', 'today')) ? LS.get('am_tab', 'today') : 'today', found: new Set(LS.get('am_found', [])), sheet: null,
     map: null, pendingQ: null, setTrigger: null, sig: {}, draft: '' };
   const am = el('div', { class: 'am' });
   root.append(am);
@@ -190,7 +189,7 @@ function drawMain(app, opts = {}) {
   const main = app.am.querySelector('.am-main');
   main.innerHTML = '';
   main.className = `am-main view-${app.tab}`;
-  const v = { today: viewToday, route: viewRoute, map: viewMap, ask: viewAsk, info: viewInfo }[app.tab] || viewToday;
+  const v = { today: viewToday, map: viewMap, ask: viewAsk, info: viewInfo }[app.tab] || viewToday;
   main.append(v(app, opts));
   if (app.tab === 'map') initMap(app);
   if (app.tab === 'ask') drawChat(app);
@@ -198,6 +197,7 @@ function drawMain(app, opts = {}) {
     const n = main.querySelector(`[data-part="${opts.part}"]`);
     if (n) setTimeout(() => n.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   }
+  if (opts.y !== undefined) { window.scrollTo(0, opts.y); const sc = app.root.closest('[data-testid="stMain"]'); if (sc) sc.scrollTop = opts.sy || 0; }
   tickLive(app);
 }
 
@@ -217,10 +217,25 @@ function drawCountdown(app, box) {
   }
 }
 
+function nextStop(app) {
+  const d = app.data;
+  return d.stops.find((s) => !app.found.has(s.id)) || d.stops[0];
+}
+function stopRow(app, s) {
+  const found = app.found.has(s.id);
+  return el('button', { class: `ts ${found ? 'found' : ''}`, 'data-id': s.id, onclick: (e) => { e.stopPropagation(); openSheet(app, s.id); } },
+    el('span', { class: 'ts-ph', style: { backgroundImage: `url('${thumb(app, s.photos[0])}')` } }, el('b', {}, s.n)),
+    el('span', { class: 'ts-tx' }, el('b', {}, s.title), el('small', {}, s.hook)),
+    el('span', { class: 'ts-m' }, found ? '✓' : `${s.min} min`));
+}
+
 function viewToday(app) {
   const d = app.data;
+  d.stops.forEach((s, k) => { s.n = k + 1; });
   const wrap = el('div', { class: 'today' });
   const cd = el('div', { class: 'countdown' });
+  const n = app.found.size, tot = d.stops.length;
+  const nx = nextStop(app);
   wrap.append(el('section', { class: 'hero', style: { backgroundImage: `url('${img(app, d.trip.hero)}')` } },
     el('div', { class: 'hero-in' },
       el('div', { class: 'kicker' }, 'Frontiers of Science · Field trip'),
@@ -229,31 +244,49 @@ function viewToday(app) {
       cd,
       el('div', { class: 'cta' },
         el('button', { class: 'btn primary', onclick: () => setTab(app, 'map') }, 'How to get there'),
-        el('button', { class: 'btn ghost', onclick: () => setTab(app, 'route') }, `The route · ${d.stops.length} stops`)))));
+        el('button', { class: 'btn ghost', onclick: () => openSheet(app, nx.id) }, n ? `Next: stop ${nx.n} →` : 'Start at stop 1 →')))));
   drawCountdown(app, cd);
 
-  // the day
+  // the day and the route in one timeline: each time block lists its stops, one per row
   const tl = el('ol', { class: 'timeline' });
   d.timeline.forEach((x, i) => {
-    tl.append(el('li', { class: `tl-item k-${x.kind}`, 'data-i': i, onclick: () => go(app, x.go) },
+    const part = x.go && x.go.startsWith('part:') ? d.parts.find((p) => p.id === x.go.slice(5)) : null;
+    const one = x.go && x.go.startsWith('stop:') ? d.stops.find((s) => s.id === x.go.slice(5)) : null;
+    const stops = part ? d.stops.filter((s) => s.part === part.id) : [];
+    const label = part ? `${kindLabel(x.kind)} · ${part.floor === 'LL' ? 'Lower level' : `Floor ${part.floor}`}`
+      : one ? `${kindLabel(x.kind)} · Stop ${one.n}` : kindLabel(x.kind);
+    const done = one && app.found.has(one.id);
+    const onCard = part ? null : () => (one ? openSheet(app, one.id) : go(app, x.go));
+    tl.append(el('li', { class: `tl-item k-${x.kind} ${part ? 'has-stops' : ''}`, 'data-i': i, 'data-part': part ? part.id : null },
       el('div', { class: 'tl-time' }, el('b', {}, fmt12(x.t)), el('small', {}, ampm(x.t))),
       el('div', { class: 'tl-dot' }),
-      el('div', { class: 'tl-card' },
+      el('div', { class: `tl-card ${part ? 'head' : ''}`, onclick: onCard },
         x.photo ? el('div', { class: 'tl-ph', style: { backgroundImage: `url('${thumb(app, x.photo)}')` } }) : el('div', { class: 'tl-ph icon' }, kindIcon(x.kind)),
-        el('div', { class: 'tl-tx' }, el('div', { class: 'tl-k' }, kindLabel(x.kind)), el('h3', {}, x.title), el('p', {}, x.text)),
-        el('span', { class: 'chev' }, '›'))));
+        el('div', { class: 'tl-tx' }, el('div', { class: 'tl-k' }, label), el('h3', {}, x.title), el('p', {}, part ? part.intro : x.text)),
+        part ? el('span', { class: 'chev' }) : el('span', { class: `chev ${done ? 'ok' : ''}` }, done ? '✓' : '›')),
+      stops.length ? el('div', { class: 'tl-stops' }, stops.map((s) => stopRow(app, s))) : null));
   });
-  wrap.append(el('section', { class: 'block' }, el('h2', { class: 'h2' }, 'The day'), tl,
-    el('p', { class: 'note' }, 'Can’t come at 9:45? Join us at 11:15 at the Full Moon wall, or at the 11:30 planetarium show.')));
+  wrap.append(el('section', { class: 'block' },
+    el('div', { class: 'day-head' }, el('h2', { class: 'h2' }, 'The day'),
+      el('button', { class: 'glass mini-prog', onclick: () => openSheet(app, nextStop(app).id) }, ring(n / tot), el('span', {}, `${n}/${tot} found`))),
+    el('p', { class: 'muted lead' }, 'Follow the route one stop at a time, in order. Tap a stop for photos, what to look for and how it links to class.'),
+    tl,
+    el('p', { class: 'note' }, 'Can’t come at 9:45? Join us at 11:20 at the Full Moon wall, or at the 11:30 planetarium show.')));
 
-  // progress and units
-  const n = app.found.size, tot = d.stops.length;
-  wrap.append(el('section', { class: 'block two' },
-    el('div', { class: 'glass prog', onclick: () => setTab(app, 'route') },
-      ring(n / tot), el('div', {}, el('b', {}, `${n} of ${tot} stops found`), el('p', {}, 'Tap “I found it” on each stop. Can you find them all?'))),
+  // units
+  wrap.append(el('section', { class: 'block' },
     el('div', { class: 'glass units' }, el('b', {}, 'Look for your four units'),
       el('div', { class: 'uchips' }, Object.entries(d.units).map(([k, u]) => el('span', { class: 'uchip', style: { '--u': u.color } }, el('i', {}, k), u.name))),
       el('p', {}, 'Each stop is tagged with the unit it connects to.'))));
+
+  // another day: short rows, not part of the route
+  wrap.append(el('section', { class: 'block bonus-block' },
+    el('h3', { class: 'h3' }, 'Another day: the dinosaurs'),
+    el('p', { class: 'muted lead' }, 'Not on today’s route. The museum is open every day, 10 am to 5:30 pm: come back on your own.'),
+    el('div', { class: 'tl-stops flat' }, d.bonus.map((b) => el('div', { class: 'ts bonus' },
+      el('span', { class: 'ts-ph', style: b.photo ? { backgroundImage: `url('${thumb(app, b.photo)}')` } : null }, b.photo ? null : el('i', {}, '🦕')),
+      el('span', { class: 'ts-tx' }, el('b', {}, b.title), el('small', {}, b.text)),
+      el('span', { class: 'ts-m' }, b.floor === 'LL' ? 'Lower level' : `Floor ${b.floor}`))))));
   return wrap;
 }
 function ring(f) {
@@ -266,8 +299,8 @@ function go(app, target) {
   if (!target) return;
   if (target === 'map') return setTab(app, 'map');
   if (target === 'lunch') return setTab(app, 'info');
-  if (target.startsWith('part:')) return setTab(app, 'route', { part: target.slice(5) });
-  if (target.startsWith('stop:')) { setTab(app, 'route'); openSheet(app, target.slice(5)); }
+  if (target.startsWith('part:')) return setTab(app, 'today', { part: target.slice(5) });
+  if (target.startsWith('stop:')) openSheet(app, target.slice(5));
 }
 
 /* ---------------------------------------------------------------- Route */
@@ -275,48 +308,6 @@ function unitChips(app, units, small) {
   return el('span', { class: `uc ${small ? 'sm' : ''}` }, units.map((u) => el('i', { style: { '--u': app.data.units[u].color }, title: app.data.units[u].name }, small ? u : app.data.units[u].name)));
 }
 function floorChip(app, f) { return el('span', { class: `fl f-${f}` }, f === 'LL' ? 'Lower level' : `Floor ${f}`); }
-
-function viewRoute(app) {
-  const d = app.data;
-  const wrap = el('div', { class: 'route' });
-  const n = app.found.size;
-  wrap.append(el('div', { class: 'route-head' },
-    el('div', {}, el('h2', { class: 'h2' }, 'The route'), el('p', { class: 'muted' }, 'One stop at a time, in order. Tap a stop for photos, what to look for and how it links to class.')),
-    el('div', { class: 'glass mini-prog' }, ring(n / d.stops.length), el('span', {}, `${n}/${d.stops.length} found`))));
-  let num = 0;
-  for (const p of d.parts) {
-    const stops = d.stops.filter((s) => s.part === p.id);
-    const sec = el('section', { class: 'part', 'data-part': p.id },
-      el('div', { class: 'part-head' },
-        el('div', { class: 'part-time' }, p.when),
-        el('h3', {}, p.title), floorChip(app, p.floor),
-        el('p', {}, p.intro)));
-    const list = el('div', { class: 'stops' });
-    for (const s of stops) {
-      num += 1;
-      s.n = num;
-      const found = app.found.has(s.id);
-      list.append(el('article', { class: `stop ${found ? 'found' : ''} ${s.meet ? 'meet' : ''} ${s.show ? 'show' : ''}`, 'data-id': s.id, onclick: () => openSheet(app, s.id) },
-        el('div', { class: 'stop-ph', style: { backgroundImage: `url('${thumb(app, s.photos[0])}')` } },
-          el('span', { class: 'num' }, num), found ? el('span', { class: 'tick' }, '✓ found') : null,
-          s.photos.length > 1 ? el('span', { class: 'cnt' }, `${s.photos.length} photos`) : null),
-        el('div', { class: 'stop-tx' },
-          el('div', { class: 'meta' }, floorChip(app, s.floor), el('span', { class: 'min' }, `${s.min} min`), unitChips(app, s.units, true)),
-          el('h4', {}, s.title), el('p', {}, s.hook))));
-    }
-    sec.append(list);
-    wrap.append(sec);
-  }
-  // bonus
-  wrap.append(el('section', { class: 'part bonus' },
-    el('div', { class: 'part-head' }, el('div', { class: 'part-time' }, 'Another day'), el('h3', {}, 'Come back for the dinosaurs'),
-      el('p', {}, 'Not on today’s route. The museum is open every day, 10 am to 5:30 pm: come back on your own.')),
-    el('div', { class: 'stops' }, d.bonus.map((b) => el('article', { class: 'stop bonus' },
-      el('div', { class: `stop-ph ${b.photo ? '' : 'empty'}`, style: b.photo ? { backgroundImage: `url('${thumb(app, b.photo)}')` } : null }, b.photo ? null : el('span', { class: 'big' }, '🦕')),
-      el('div', { class: 'stop-tx' }, el('div', { class: 'meta' }, floorChip(app, b.floor), unitChips(app, b.units, true)),
-        el('h4', {}, b.title), el('p', {}, b.text)))))));
-  return wrap;
-}
 
 /* ---------------------------------------------------------------- stop detail sheet */
 function openSheet(app, id, replace) {
@@ -381,10 +372,11 @@ function closeSheet(app, fromPop) {
   box.classList.add('hidden'); box.innerHTML = '';
   const was = app.sheet; app.sheet = null;
   if (!fromPop) { try { if (history.state && history.state.amSheet) history.back(); } catch (e) { /* ignore */ } }
-  if (app.tab === 'route' && was) {
-    const y = window.scrollY; const sc = app.root.closest('[data-testid="stMain"]'); const sy = sc ? sc.scrollTop : 0;
-    drawMain(app); window.scrollTo(0, y); if (sc) sc.scrollTop = sy;
-    const card = app.am.querySelector(`.stop[data-id="${was}"]`); if (card) card.classList.add('flash');
+  if (app.tab === 'today' && was) {
+    const sc = app.root.closest('[data-testid="stMain"]');
+    drawMain(app, { y: window.scrollY, sy: sc ? sc.scrollTop : 0 });
+    const row = app.am.querySelector(`.ts[data-id="${was}"]`);
+    if (row) { row.classList.add('flash'); if (row.getBoundingClientRect().top < 60 || row.getBoundingClientRect().bottom > window.innerHeight - 90) row.scrollIntoView({ block: 'center' }); }
   }
 }
 function creditTag(app, f) {
@@ -529,7 +521,7 @@ function drawChat(app) {
     if (m.role === 'ai') b.innerHTML = mdLite(m.text); else b.textContent = m.text;
     const row = el('div', { class: `msg ${m.role} ${m.error ? 'err' : ''}` }, b);
     if (m.stops && m.stops.length) row.append(el('div', { class: 'msg-stops' }, m.stops.map((id) => {
-      const s = app.data.stops.find((x) => x.id === id); return s ? el('button', { class: 'mstop', onclick: () => { setTab(app, 'route'); openSheet(app, id); } }, s.title) : null;
+      const s = app.data.stops.find((x) => x.id === id); return s ? el('button', { class: 'mstop', onclick: () => openSheet(app, id) }, s.title) : null;
     })));
     box.append(row);
   }
@@ -563,7 +555,7 @@ function viewInfo(app) {
     el('div', { class: 'ugrid' }, Object.entries(d.units).map(([k, u]) => {
       const list = d.stops.filter((s) => s.units.includes(k));
       return el('div', { class: 'ubox', style: { '--u': u.color } }, el('b', {}, u.name), el('small', {}, `${list.length} stops`),
-        el('div', { class: 'ulinks' }, list.map((s) => el('button', { onclick: () => { setTab(app, 'route'); openSheet(app, s.id); } }, s.title))));
+        el('div', { class: 'ulinks' }, list.map((s) => el('button', { onclick: () => openSheet(app, s.id) }, s.title))));
     }))));
   const cr = el('ul', { class: 'credits' }, Object.entries(d.credits).map(([f, c]) => el('li', {},
     el('a', { href: c.page, target: '_blank', rel: 'noopener' }, c.title.replace(/^File:/, '')), ` · ${c.artist || 'Unknown'} · ${c.license}`)));
