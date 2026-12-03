@@ -375,17 +375,18 @@ function viewMap(app) {
   const g = (o) => `${o.lat},${o.lng}`;
   const wrap = el('div', { class: 'mapv' });
   wrap.append(el('div', { class: 'map-head' }, el('h2', { class: 'h2' }, 'Getting there'),
-    el('p', { class: 'muted' }, 'Meet at 9:45 at the Rose Center entrance on West 81st Street. Lunch is a 10-minute walk away.')));
+    el('p', { class: 'muted' }, 'Meet at 9:45 at the Rose Center entrance on West 81st Street. At 12:30 we gather at the Gilder Center doors on Columbus Avenue, one block from lunch.')));
   wrap.append(el('div', { class: 'mapbox glass' }, el('div', { id: 'am-map' }),
     el('div', { class: 'legend' },
-      el('span', {}, el('i', { class: 'pin p1' }, '1'), 'Meet 9:45 · back 12:30'),
-      el('span', {}, el('i', { class: 'pin p2' }, '2'), 'Tacombi 12:45'),
+      el('span', {}, el('i', { class: 'pin p1' }, '1'), 'Meet 9:45'),
+      el('span', {}, el('i', { class: 'pin p3' }, '2'), 'Gather 12:30'),
+      el('span', {}, el('i', { class: 'pin p2' }, '3'), 'Tacombi 12:45'),
       el('span', {}, el('i', { class: 'pin sub' }, 'B C'), '81 St station'),
       el('span', {}, el('i', { class: 'walkline' }), 'Walk to lunch'))));
   wrap.append(el('div', { class: 'go-btns' },
     el('a', { class: 'btn primary', target: '_blank', rel: 'noopener', href: `https://www.google.com/maps/dir/?api=1&destination=${g(P.meet)}&travelmode=transit` }, 'Directions from where I am'),
     el('a', { class: 'btn ghost', target: '_blank', rel: 'noopener', href: `https://maps.apple.com/?daddr=${g(P.meet)}&dirflg=r` }, 'Apple Maps'),
-    el('a', { class: 'btn ghost', target: '_blank', rel: 'noopener', href: `https://www.google.com/maps/dir/?api=1&origin=${g(P.meet)}&destination=${g(P.lunch)}&travelmode=walking` }, 'Walk to lunch')));
+    el('a', { class: 'btn ghost', target: '_blank', rel: 'noopener', href: `https://www.google.com/maps/dir/?api=1&origin=${g(P.gather)}&destination=${g(P.lunch)}&travelmode=walking` }, 'Walk to lunch')));
   wrap.append(el('div', { class: 'dir-grid' }, d.directions.map((r) => el('div', { class: `glass dir ${r.best ? 'best' : ''}` },
     r.best ? el('span', { class: 'badge' }, 'Recommended') : null,
     el('h3', {}, r.title), el('ol', {}, r.steps.map((s) => el('li', {}, s))), el('p', { class: 'muted' }, r.time)))));
@@ -420,8 +421,11 @@ function initMap(app) {
     L.polyline(d.walk, { color: '#ffd27a', weight: 6, opacity: 0.95, dashArray: '2 12', lineCap: 'round' }).addTo(map);
     L.polyline(d.walk, { color: '#1b2350', weight: 10, opacity: 0.25 }).addTo(map);
     pin(P.subway81, 'sub', 'B C');
-    pin(P.lunch, 'p2', '2');
-    pin(P.meet, 'p1', '1').openPopup();
+    pin(P.lunch, 'p2', '3');
+    pin(P.gather, 'p3', '2');
+    pin(P.meet, 'p1', '1');
+    const fitAll = () => map.fitBounds(L.latLngBounds([P.meet, P.gather, P.lunch, P.subway81].map((o) => [o.lat, o.lng])), { padding: [16, 16] });
+    fitAll();
     L.circle([P.museum.lat, P.museum.lng], { radius: 140, color: '#6ec6ff', weight: 1, fillOpacity: 0.08 }).addTo(map);
     const loc = L.control({ position: 'topright' });
     loc.onAdd = () => {
@@ -442,7 +446,7 @@ function initMap(app) {
     };
     loc.addTo(map);
     app.map = map;
-    setTimeout(() => map.invalidateSize(), 200);
+    setTimeout(() => { map.invalidateSize(); fitAll(); }, 200);
   }).catch(() => {
     const box = app.am.querySelector('#am-map');
     if (box) box.innerHTML = '<div class="maperr">The map could not load here. Use the buttons below to open Google or Apple Maps.</div>';
@@ -519,8 +523,8 @@ function viewInfo(app) {
     el('div', { class: 'lunch-top' }, el('div', { class: 'taco' }, '🌮'),
       el('div', {}, el('div', { class: 'kicker' }, `${fmt12(L.time)} pm · lunch together`), el('h2', {}, L.name), el('p', { class: 'muted' }, L.address))),
     el('ul', { class: 'menu' }, L.menu.map((m) => el('li', {}, el('b', {}, m.item), el('span', {}, m.note)))),
-    el('p', { class: 'note' }, L.note),
-    el('a', { class: 'btn primary', target: '_blank', rel: 'noopener', href: `https://www.google.com/maps/dir/?api=1&origin=${d.places.meet.lat},${d.places.meet.lng}&destination=${d.places.lunch.lat},${d.places.lunch.lng}&travelmode=walking` }, 'Walking directions from the museum')));
+    L.note ? el('p', { class: 'note' }, L.note) : null,
+    el('a', { class: 'btn primary', target: '_blank', rel: 'noopener', href: `https://www.google.com/maps/dir/?api=1&origin=${d.places.gather.lat},${d.places.gather.lng}&destination=${d.places.lunch.lat},${d.places.lunch.lng}&travelmode=walking` }, 'Walking directions from the Gilder Center')));
   wrap.append(el('section', { class: 'glass rules' }, el('h3', {}, 'Good to know'), el('ul', {}, d.rules.map((r) => el('li', {}, r)))));
   wrap.append(el('section', { class: 'glass units-info' }, el('h3', {}, 'How the museum connects to our units'),
     el('div', { class: 'ugrid' }, Object.entries(d.units).map(([k, u]) => {

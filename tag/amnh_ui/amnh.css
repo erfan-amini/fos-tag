@@ -224,7 +224,7 @@
 .am .legend .walkline { width: 26px; height: 0; border-top: 4px dotted var(--gold); }
 .am .pin { width: 34px; height: 34px; border-radius: 50% 50% 50% 6px; transform: rotate(-45deg); display: grid; place-items: center; border: 3px solid #fff; box-shadow: 0 6px 16px rgba(0,0,0,.35);
   font: 700 14px var(--head); color: #0b1130; }
-.am .pin.p1 { background: var(--gold); } .am .pin.p2 { background: #ff8f6b; } .am .pin.sub { background: #2e6bd8; color: #fff; font-size: 10px; }
+.am .pin.p1 { background: var(--gold); } .am .pin.p2 { background: #ff8f6b; } .am .pin.p3 { background: #7ee2a8; color: #0b1430; } .am .pin.sub { background: #2e6bd8; color: #fff; font-size: 10px; }
 .am .pin > span { transform: rotate(45deg); }
 .am .locate { border: 0; background: #fff; color: #0b1130; font: 700 13px var(--body); padding: 8px 12px; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
 .am .go-btns { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }

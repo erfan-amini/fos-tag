@@ -45,12 +45,11 @@ TIMELINE = [
      "text": "24 minutes under the dome. Phones off.", "photo": "my_planetarium_door.jpg", "go": "stop:planetarium"},
     {"t": "11:55", "end": "12:30", "kind": "explore", "title": "Rocks from space, gems, us, life and the whale",
      "text": "Floor 1 halls. Stops 16 to 21.", "photo": "web_whale.jpg", "go": "part:life"},
-    {"t": "12:30", "end": "12:35", "kind": "gather", "title": "Meet back at the 81st Street entrance",
-     "text": "Same place as the morning. We walk to lunch together.", "photo": "web_subway.jpg", "go": "map"},
-    {"t": "12:35", "end": "12:45", "kind": "walk", "title": "Walk to Tacombi",
-     "text": "About 10 minutes: west on 81st, down Columbus, west on 79th to Amsterdam.", "photo": None, "go": "map"},
+    {"t": "12:30", "end": "12:45", "kind": "meet", "title": "Gather at the Gilder Center entrance",
+     "text": "The glass doors on Columbus Avenue at 79th Street, the museum door closest to lunch. "
+             "Tacombi is one block west on 79th Street.", "photo": "web_gilder_entrance.jpg", "go": "map"},
     {"t": "12:45", "end": "13:45", "kind": "lunch", "title": "Lunch together at Tacombi",
-     "text": "377 Amsterdam Ave, at W 79th St. Lunch is on the class.", "photo": None, "go": "lunch"},
+     "text": "377 Amsterdam Ave, at W 79th St.", "photo": None, "go": "lunch"},
 ]
 
 # ---------------------------------------------------------------------------- the route, one thing per stop
@@ -64,7 +63,7 @@ PARTS = [
     {"id": "show", "title": "Under the dome", "when": "11:15 to 11:55", "floor": "1",
      "intro": "We meet, then we go into the Hayden Planetarium together."},
     {"id": "life", "title": "Stones, gems, us, life", "when": "11:55 to 12:30", "floor": "1",
-     "intro": "After the show, walk through the Floor 1 halls. Back at the 81st Street entrance by 12:30."},
+     "intro": "After the show, walk through the Floor 1 halls. At 12:30 we gather at the Gilder Center entrance on Columbus Avenue."},
 ]
 
 STOPS = [
@@ -296,7 +295,7 @@ STOPS = [
                "Before whaling there were about 350,000 blue whales. Today there are about 5,000 to 15,000.",
                "The ocean holds 50 times more CO₂ and 1,000 times more heat than the atmosphere."],
      "think": "CU link: if the ocean soaks up CO₂ and heat, what happens to the ocean?",
-     "nav": "Next to the Hall of Biodiversity. Then head back to the 81st Street entrance by 12:30."},
+     "nav": "Next to the Hall of Biodiversity. Then follow the signs to the Gilder Center and its Columbus Avenue doors. Be there by 12:30."},
 ]
 
 BONUS = [
@@ -310,12 +309,14 @@ BONUS = [
 
 # ---------------------------------------------------------------------------- getting there and lunch
 PLACES = {
-    "meet": {"lat": 40.78226, "lng": -73.97309, "label": "Meet here · 81st Street entrance", "n": "1"},
-    "lunch": {"lat": 40.78250, "lng": -73.97855, "label": "Tacombi · 377 Amsterdam Ave", "n": "2"},
+    "meet": {"lat": 40.78226, "lng": -73.97309, "label": "Meet here at 9:45 · 81st Street entrance", "n": "1"},
+    "gather": {"lat": 40.78157, "lng": -73.97534, "label": "Gather here at 12:30 · Gilder Center entrance, Columbus Ave at 79th St", "n": "2"},
+    "lunch": {"lat": 40.78250, "lng": -73.97855, "label": "Tacombi · 377 Amsterdam Ave", "n": "3"},
     "subway81": {"lat": 40.78178, "lng": -73.97192, "label": "81 St–Museum of Natural History (B, C)", "n": "B C"},
     "museum": {"lat": 40.78130, "lng": -73.97400, "label": "American Museum of Natural History", "n": ""},
 }
-WALK = [[40.78226, -73.97309], [40.78300, -73.97483], [40.78174, -73.97575], [40.78296, -73.97866], [40.78250, -73.97855]]
+# the walk to lunch: Gilder Center doors, west on 79th Street, then a few steps down Amsterdam
+WALK = [[40.78157, -73.97534], [40.78174, -73.97575], [40.78296, -73.97866], [40.78250, -73.97855]]
 
 DIRECTIONS = [
     {"title": "B or C train to 81 St", "best": True,
@@ -337,13 +338,13 @@ LUNCH = {
              {"item": "Pollo Yucateco tacos", "note": "chicken, recado rojo, refried beans, pickled red onion"},
              {"item": "Avocado tostadas", "note": "vegetarian: guacamole, queso fresco, black beans"},
              {"item": "Aguas frescas", "note": "sandía (watermelon) and piña (pineapple)"}],
-    "note": "Food allergy or diet? Tell your instructor by Thursday so the restaurant knows.",
+    "note": "",
 }
 
 RULES = [
     "Stay with at least one classmate at all times.",
     "Phones silent; off inside the planetarium.",
-    "Be at the Full Moon wall by 11:15 and at the 81st Street entrance by 12:30.",
+    "Be at the Full Moon wall by 11:15 and at the Gilder Center entrance on Columbus Avenue by 12:30.",
     "No food or drink in the halls.",
     "Lost? Go to the nearest museum staff member, or come to the Full Moon wall.",
 ]
