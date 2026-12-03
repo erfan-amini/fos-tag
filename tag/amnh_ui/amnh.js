@@ -80,6 +80,12 @@ function makeApp(root) {
   const am = el('div', { class: 'am' });
   root.append(am);
   app.am = am;
+  // On Streamlit Community Cloud, a plain link (no ?embed=true) shows Streamlit's badge (or the owner's
+  // "Manage app" button) in the bottom right corner, over our tab bar. Lift the bar above it.
+  try {
+    if (window.top !== window.self && /\.streamlit\.app$/.test(location.hostname) && !/[?&]embed=true/.test(location.search)) am.classList.add('badge-safe');
+  } catch (e) { /* ignore */ }
+  app.touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
   am.append(
     el('div', { class: 'am-sky' }),
     el('header', { class: 'am-top' }),
@@ -101,6 +107,7 @@ function makeApp(root) {
 }
 
 const img = (app, f) => (f ? app.data.img + f : '');
+const thumb = (app, f) => (f ? `${app.data.img}t/${f}` : '');   // 640 px versions for cards and lists
 
 function update(app, data) {
   const first = !app.data;
@@ -210,7 +217,7 @@ function viewToday(app) {
       el('div', { class: 'tl-time' }, el('b', {}, fmt12(x.t)), el('small', {}, ampm(x.t))),
       el('div', { class: 'tl-dot' }),
       el('div', { class: 'tl-card' },
-        x.photo ? el('div', { class: 'tl-ph', style: { backgroundImage: `url('${img(app, x.photo)}')` } }) : el('div', { class: 'tl-ph icon' }, kindIcon(x.kind)),
+        x.photo ? el('div', { class: 'tl-ph', style: { backgroundImage: `url('${thumb(app, x.photo)}')` } }) : el('div', { class: 'tl-ph icon' }, kindIcon(x.kind)),
         el('div', { class: 'tl-tx' }, el('div', { class: 'tl-k' }, kindLabel(x.kind)), el('h3', {}, x.title), el('p', {}, x.text)),
         el('span', { class: 'chev' }, '›'))));
   });
@@ -268,7 +275,7 @@ function viewRoute(app) {
       s.n = num;
       const found = app.found.has(s.id);
       list.append(el('article', { class: `stop ${found ? 'found' : ''} ${s.meet ? 'meet' : ''} ${s.show ? 'show' : ''}`, 'data-id': s.id, onclick: () => openSheet(app, s.id) },
-        el('div', { class: 'stop-ph', style: { backgroundImage: `url('${img(app, s.photos[0])}')` } },
+        el('div', { class: 'stop-ph', style: { backgroundImage: `url('${thumb(app, s.photos[0])}')` } },
           el('span', { class: 'num' }, num), found ? el('span', { class: 'tick' }, '✓ found') : null,
           s.photos.length > 1 ? el('span', { class: 'cnt' }, `${s.photos.length} photos`) : null),
         el('div', { class: 'stop-tx' },
@@ -283,7 +290,7 @@ function viewRoute(app) {
     el('div', { class: 'part-head' }, el('div', { class: 'part-time' }, 'Another day'), el('h3', {}, 'Come back for the dinosaurs'),
       el('p', {}, 'Not on today’s route. The museum is open every day, 10 am to 5:30 pm: come back on your own.')),
     el('div', { class: 'stops' }, d.bonus.map((b) => el('article', { class: 'stop bonus' },
-      el('div', { class: `stop-ph ${b.photo ? '' : 'empty'}`, style: b.photo ? { backgroundImage: `url('${img(app, b.photo)}')` } : null }, b.photo ? null : el('span', { class: 'big' }, '🦕')),
+      el('div', { class: `stop-ph ${b.photo ? '' : 'empty'}`, style: b.photo ? { backgroundImage: `url('${thumb(app, b.photo)}')` } : null }, b.photo ? null : el('span', { class: 'big' }, '🦕')),
       el('div', { class: 'stop-tx' }, el('div', { class: 'meta' }, floorChip(app, b.floor), unitChips(app, b.units, true)),
         el('h4', {}, b.title), el('p', {}, b.text)))))));
   return wrap;
@@ -323,19 +330,21 @@ function openSheet(app, id, replace) {
         el('div', { class: 'box facts' }, el('h5', {}, 'Did you know?'), el('ul', {}, s.facts.map((t) => el('li', {}, t))))),
       el('div', { class: 'box think', style: { '--u': d.units[s.units[0]].color } }, el('h5', {}, `Think like a scientist · ${d.units[s.units[0]].name}`), el('p', {}, s.think)),
       el('p', { class: 'nav' }, el('b', {}, 'Getting here: '), s.nav),
-      el('div', { class: 'acts' },
-        el('button', { class: `btn ${found ? 'done' : 'primary'}`, onclick: (e) => {
-          if (app.found.has(s.id)) app.found.delete(s.id); else app.found.add(s.id);
-          LS.set('am_found', [...app.found]);
-          const on = app.found.has(s.id);
-          e.currentTarget.className = `btn ${on ? 'done' : 'primary'}`;
-          e.currentTarget.textContent = on ? '✓ Found it' : 'I found it';
-          if (on) confetti(e.currentTarget);
-        } }, found ? '✓ Found it' : 'I found it'),
-        el('button', { class: 'btn ghost', onclick: () => { closeSheet(app); app.draft = `Tell me more about the ${s.title}.`; app.askStop = s.id; setTab(app, 'ask'); } }, '✧ Ask the AI guide')),
+      el('button', { class: 'btn ghost wide', onclick: () => { closeSheet(app); app.draft = `Tell me more about the ${s.title}.`; app.askStop = s.id; setTab(app, 'ask'); } }, '✧ Ask the AI guide about this stop'),
       el('div', { class: 'pn' },
         prev ? el('button', { class: 'pv', onclick: () => stepSheet(app, -1) }, el('small', {}, '← Previous'), prev.title) : el('span', {}),
-        next ? el('button', { class: 'nx', onclick: () => stepSheet(app, 1) }, el('small', {}, 'Next stop →'), next.title) : el('span', {}))));
+        next ? el('button', { class: 'nx', onclick: () => stepSheet(app, 1) }, el('small', {}, 'Next stop →'), next.title) : el('span', {}))),
+    el('div', { class: 'sheet-foot' },
+      el('button', { class: `btn ${found ? 'done' : 'primary'}`, onclick: (e) => {
+        if (app.found.has(s.id)) app.found.delete(s.id); else app.found.add(s.id);
+        LS.set('am_found', [...app.found]);
+        const on = app.found.has(s.id);
+        e.currentTarget.className = `btn ${on ? 'done' : 'primary'}`;
+        e.currentTarget.textContent = on ? '✓ Found it' : 'I found it';
+        if (on) confetti(e.currentTarget);
+      } }, found ? '✓ Found it' : 'I found it'),
+      next ? el('button', { class: 'btn ghost', onclick: () => stepSheet(app, 1), 'aria-label': `Next stop: ${next.title}` }, 'Next stop →')
+        : el('button', { class: 'btn ghost', onclick: () => closeSheet(app) }, 'Done')));
   box.append(card);
   box.onclick = (e) => { if (e.target === box) closeSheet(app); };
   box.scrollTop = 0;
@@ -414,7 +423,7 @@ function initMap(app) {
   loadLeaflet().then((L) => {
     const box = app.am.querySelector('#am-map');
     if (!box) return;
-    const map = L.map(box, { zoomControl: true, scrollWheelZoom: false, attributionControl: true }).setView([40.7822, -73.9752], 16);
+    const map = L.map(box, { zoomControl: true, scrollWheelZoom: false, attributionControl: true, zoomSnap: 0.25, zoomDelta: 0.5 }).setView([40.7822, -73.9752], 16);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors' }).addTo(map);
     const pin = (o, cls, txt) => L.marker([o.lat, o.lng], { icon: L.divIcon({ className: '', html: `<div class="pin ${cls}"><span>${txt}</span></div>`, iconSize: [34, 34], iconAnchor: [17, 34] }) }).addTo(map).bindPopup(`<b>${esc(o.label)}</b>`);
@@ -470,7 +479,9 @@ function viewAsk(app) {
   ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendBtn.click(); } });
   const sendBtn = el('button', { class: 'send', 'aria-label': 'Send', onclick: () => { const q = ta.value.trim(); if (q) { ask(app, q); ta.value = ''; ta.style.height = 'auto'; } } }, '➤');
   wrap.append(el('div', { class: 'composer' }, ta, sendBtn));
-  setTimeout(() => ta.focus({ preventScroll: true }), 50);
+  ta.addEventListener('focus', () => app.am.classList.add('typing'));
+  ta.addEventListener('blur', () => setTimeout(() => app.am.classList.remove('typing'), 150));
+  if (!app.touch || ta.value) setTimeout(() => ta.focus({ preventScroll: true }), 50);
   return wrap;
 }
 function ask(app, q) {

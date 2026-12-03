@@ -3,7 +3,8 @@
   --bg: #070b1f; --bg2: #0f1638; --card: rgba(255,255,255,.065); --card2: rgba(255,255,255,.1); --line: rgba(255,255,255,.13);
   --ink: #eef2ff; --mute: #a7b1d8; --gold: #ffd27a; --sky: #6ec6ff; --violet: #8b7bff; --green: #7ee2a8;
   --head: 'Space Grotesk', 'Inter', system-ui, sans-serif; --body: 'Inter', system-ui, -apple-system, sans-serif;
-  position: relative; min-height: 100vh; color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5;
+  position: relative; min-height: 100vh; min-height: 100dvh; color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5;
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
   background: radial-gradient(1200px 700px at 85% -10%, rgba(139,123,255,.28), transparent 60%),
               radial-gradient(900px 600px at -10% 30%, rgba(63,182,255,.16), transparent 60%),
               linear-gradient(180deg, #070b1f 0%, #0b1130 45%, #070b1f 100%);
@@ -11,6 +12,7 @@
 }
 .am *, .am *::before, .am *::after { box-sizing: border-box; }
 .am button { font-family: inherit; cursor: pointer; color: inherit; }
+.am button, .am a, .am .stop, .am .tl-item { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .am a { color: inherit; }
 .am .hidden { display: none !important; }
 .am .muted { color: var(--mute); }
@@ -178,7 +180,7 @@
 .am .sheet-media { position: relative; background: #000; }
 .am .car { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .am .car::-webkit-scrollbar { display: none; }
-.am .slide { position: relative; flex: 0 0 100%; scroll-snap-align: center; aspect-ratio: 4 / 3; max-height: 62vh; }
+.am .slide { position: relative; flex: 0 0 100%; scroll-snap-align: center; aspect-ratio: 4 / 3; max-height: 62vh; max-height: 52dvh; }
 .am .slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .am .slide .cr { position: absolute; left: 8px; bottom: 8px; font-size: 8.5px; line-height: 1.3; color: rgba(255,255,255,.8); background: rgba(0,0,0,.4); padding: 1px 6px; border-radius: 6px; text-decoration: none; max-width: 80%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .am .dots { position: absolute; bottom: 12px; right: 12px; display: flex; gap: 6px; }
@@ -206,7 +208,13 @@
 .am .box.think p { margin: 0; font-size: 15.5px; }
 .am .sheet .nav { color: var(--mute); font-size: 14px; margin: 14px 2px; }
 .am .sheet .nav b { color: var(--ink); }
-.am .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.am .btn.wide { width: 100%; }
+.am .sheet { display: flex; flex-direction: column; }
+.am .sheet-body { flex: 1; }
+.am .sheet-foot { position: sticky; bottom: 0; z-index: 5; display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: rgba(10,15,43,.94); border-top: 1px solid var(--line);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.am .sheet-foot .btn { min-height: 48px; }
 .am .pn { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
 .am .pn button { text-align: left; border: 1px solid var(--line); background: var(--card); border-radius: 16px; padding: 10px 12px; font-weight: 600; font-size: 14px; }
 .am .pn .nx { text-align: right; }
@@ -216,7 +224,7 @@
 
 /* ---------------------------------------------------------------- Map */
 .am .mapbox { padding: 0; overflow: hidden; margin-top: 10px; }
-.am #am-map { height: min(58vh, 520px); width: 100%; background: #e9eef6; }
+.am #am-map { height: min(58vh, 520px); height: min(56dvh, 520px); width: 100%; background: #e9eef6; }
 .am .maperr { padding: 30px; color: #333; }
 .am .legend { display: flex; flex-wrap: wrap; gap: 14px; padding: 12px 14px; font-size: 13px; color: var(--mute); }
 .am .legend span { display: inline-flex; align-items: center; gap: 6px; }
@@ -246,7 +254,7 @@
 .leaflet-popup-content-wrapper { border-radius: 12px; }
 
 /* ---------------------------------------------------------------- Ask */
-.am .ask { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; min-height: calc(100vh - 190px); }
+.am .ask { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; min-height: calc(100vh - 190px); min-height: calc(100dvh - 190px); }
 .am .ask-head { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; }
 .am .ask-head p { margin: 0; font-size: 14px; }
 .am .bot { flex: none; width: 52px; height: 52px; border-radius: 18px; display: grid; place-items: center; font-size: 26px;
@@ -298,3 +306,61 @@
 .am .credits { margin: 6px 0; padding-left: 18px; font-size: 10.5px; color: var(--mute); display: grid; gap: 3px; }
 .am .credits a { color: #cfe3ff; }
 .am .credits-sec p { font-size: 11px; line-height: 1.45; }
+
+/* ---------------------------------------------------------------- phones */
+/* plain links on Streamlit Cloud: the badge sits in the bottom 46 px on the right */
+@media (max-width: 899px) {
+  .am.badge-safe { padding-bottom: 150px; }
+  .am.badge-safe .am-bottom { bottom: 52px; left: 8px; right: 8px; border: 1px solid var(--line); border-radius: 20px; padding-bottom: 6px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+  .am.badge-safe .composer { bottom: 128px; }
+  .am.badge-safe .sheet-foot { padding-bottom: 58px; }
+  /* the chat: suggestions sit right under the messages; the page leaves room for the fixed chat box */
+  .am .msgs { flex: none; padding-bottom: 12px; }
+  .am .ask { padding-bottom: 96px; }
+  .am.badge-safe .ask { padding-bottom: 150px; }
+  /* while typing a question, the keyboard needs the room: no tab bar */
+  .am.typing .am-bottom { display: none; }
+  .am.typing .composer { bottom: 10px; }
+  .am.badge-safe.typing .composer { bottom: 56px; }
+}
+@media (max-width: 480px) {
+  .am-top { padding: 8px 12px; gap: 8px; }
+  .am-top .brand { flex: none; }
+  .am-top .brand b { font-size: 17px; white-space: nowrap; }
+  .am-top .brand small { display: none; }
+  .am-top .live .lt { font-size: 13px; max-width: 58vw; }
+  .am-top .live .ls { font-size: 11.5px; max-width: 58vw; }
+  .am-main { padding: 12px 12px 30px; }
+  .am .hero { min-height: min(440px, 62vh); border-radius: 24px; }
+  .am .hero-in { padding: 20px 16px 18px; }
+  .am .countdown .cd { min-width: 64px; padding: 7px 10px; }
+  .am .cta .btn { flex: 1 1 auto; }
+  /* timeline: narrower time column and photo, so the text gets the width */
+  .am .timeline::before { left: 55px; }
+  .am .tl-item { grid-template-columns: 44px 24px 1fr; }
+  .am .tl-time { font-size: 15px; }
+  .am .tl-card { grid-template-columns: 52px 1fr 12px; gap: 10px; padding: 9px; border-radius: 16px; }
+  .am .tl-ph { width: 52px; height: 52px; border-radius: 12px; font-size: 22px; }
+  .am .tl-card h3 { font-size: 15px; }
+  .am .tl-card p { font-size: 13px; }
+  .am .chev { font-size: 18px; }
+  /* route */
+  .am .route-head { flex-direction: column; align-items: stretch; }
+  .am .mini-prog { align-self: flex-start; }
+  .am .part-head h3 { font-size: 20px; }
+  .am .fl, .am .part-time { white-space: nowrap; }
+  .am .stop-tx h4 { font-size: 17px; }
+  .am .sheet-body { padding: 16px 16px 22px; }
+  .am .sheet-body h2 { font-size: 26px; }
+  .am .box li { font-size: 15px; }
+  .am .pn button { padding: 10px; }
+  /* bigger touch targets */
+  .am .btn.sm { padding: 10px 14px; font-size: 14px; }
+  .am .mstop { padding: 8px 12px; }
+  .am .sug { padding: 10px 14px; }
+  .am .ulinks button { padding: 7px 10px; font-size: 13px; }
+  .am .legend { gap: 10px 14px; }
+  .am .go-btns .btn { flex: 1 1 auto; }
+  .am .ugrid { grid-template-columns: 1fr; }
+}
