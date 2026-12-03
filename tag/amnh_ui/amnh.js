@@ -86,6 +86,20 @@ function makeApp(root) {
     if (window.top !== window.self && /\.streamlit\.app$/.test(location.hostname) && !/[?&]embed=true/.test(location.search)) am.classList.add('badge-safe');
   } catch (e) { /* ignore */ }
   app.touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  // The phone view is the default everywhere; on a laptop it is a phone-width column.
+  // A wide screen can switch to the wide view (remembered in this browser).
+  app.wantWide = LS.get('am_wide', false);
+  const vw = el('button', { class: 'vw', onclick: () => {
+    app.wantWide = !app.wantWide; LS.set('am_wide', app.wantWide);
+    applyMode(app); if (app.data) drawMain(app);
+  } });
+  am.append(vw);
+  applyMode(app);
+  let rz = null;
+  window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => {
+    const was = app.am.classList.contains('wide'); applyMode(app);
+    if (app.data && was !== app.am.classList.contains('wide')) drawMain(app);
+  }, 150); });
   am.append(
     el('div', { class: 'am-sky' }),
     el('header', { class: 'am-top' }),
@@ -104,6 +118,14 @@ function makeApp(root) {
   });
   window.addEventListener('popstate', () => { if (app.sheet) closeSheet(app, true); });
   return app;
+}
+
+function applyMode(app) {
+  const wide = !!app.wantWide && window.innerWidth >= 900;
+  app.am.classList.toggle('wide', wide);
+  app.am.classList.toggle('phone', !wide);
+  const vw = app.am.querySelector('.vw');
+  if (vw) vw.textContent = wide ? '▯ Phone view' : '⇔ Wide view';
 }
 
 const img = (app, f) => (f ? app.data.img + f : '');
