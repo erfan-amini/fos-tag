@@ -20,6 +20,7 @@ from pathlib import Path
 import streamlit as st
 
 from tag import amnh_content as C
+from tag import amnh_plans as PL
 
 PATH = "amnh"
 IMG = "app/static/amnh/"             # relative: on Streamlit Cloud the app runs under /~/+/
@@ -196,7 +197,7 @@ def _data() -> dict:
     return {
         "trip": C.TRIP, "units": C.UNITS, "floors": C.FLOORS, "timeline": C.TIMELINE, "parts": C.PARTS,
         "stops": C.STOPS, "bonus": C.BONUS, "places": C.PLACES, "walk": C.WALK, "directions": C.DIRECTIONS,
-        "lunch": C.LUNCH, "rules": C.RULES, "credits": _credits(), "own_credit": C.OWN_PHOTOS, "img": IMG,
+        "lunch": C.LUNCH, "rules": C.RULES, "plans": PL.PLANS, "credits": _credits(), "own_credit": C.OWN_PHOTOS, "img": IMG,
         "chat": {"enabled": bool(_key()), "messages": chat, "seq": st.session_state.get("amnh_seq", 0)},
     }
 

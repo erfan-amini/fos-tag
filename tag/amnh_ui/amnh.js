@@ -234,7 +234,7 @@ function drawMain(app, opts = {}) {
   main.className = `am-main view-${app.tab}`;
   const v = { today: viewToday, map: viewMap, ask: viewAsk, info: viewInfo }[app.tab] || viewToday;
   main.append(v(app, opts));
-  if (app.tab === 'map') initMap(app);
+  if (app.tab === 'map') { app.planMarks = null; if (app.mapv === 'in' && app.data.plans) initPlan(app); else initMap(app); }
   if (app.tab === 'ask') drawChat(app);
   if (opts.part) {
     const n = main.querySelector(`[data-part="${opts.part}"]`);
@@ -449,6 +449,7 @@ function closeSheet(app, fromPop) {
   box.classList.add('hidden'); box.innerHTML = '';
   const was = app.sheet; app.sheet = null;
   if (!fromPop) { try { if (history.state && history.state.amSheet) history.back(); } catch (e) { /* ignore */ } }
+  if (app.tab === 'map' && was) refreshPlan(app);
   if (app.tab === 'today' && was) {
     const sc = app.root.closest('[data-testid="stMain"]');
     drawMain(app, { y: window.scrollY, sy: sc ? sc.scrollTop : 0 });
@@ -470,10 +471,23 @@ function confetti(btn) {
 }
 
 /* ---------------------------------------------------------------- Map */
+const PART_COL = { universe: '#b388ff', cosmos: '#6ec6ff', earth: '#7ee2a8', ocean: '#4fd1c5', show: '#ffd27a', life: '#ffb366' };
 function viewMap(app) {
+  const mv = LS.get('am_mapv', 'in') === 'out' ? 'out' : 'in';
+  app.mapv = mv;
+  const wrap = el('div', { class: 'mapv' });
+  const pick = (v) => { if (v === app.mapv) return; LS.set('am_mapv', v); drawMain(app); };
+  wrap.append(el('div', { class: 'seg' },
+    el('button', { class: mv === 'in' ? 'on' : '', onclick: () => pick('in') }, 'Inside the museum'),
+    el('button', { class: mv === 'out' ? 'on' : '', onclick: () => pick('out') }, 'Getting there & lunch')));
+  wrap.append(mv === 'in' && app.data.plans ? viewPlan(app) : viewStreets(app));
+  return wrap;
+}
+
+function viewStreets(app) {
   const d = app.data, P = d.places;
   const g = (o) => `${o.lat},${o.lng}`;
-  const wrap = el('div', { class: 'mapv' });
+  const wrap = el('div', { class: 'streets' });
   wrap.append(el('div', { class: 'map-head' }, el('h2', { class: 'h2' }, 'Getting there'),
     el('p', { class: 'muted' }, 'Meet at 9:45 at the Rose Center entrance on West 81st Street. At 12:30 we gather at the Gilder Center doors on Columbus Avenue, one block from lunch.')));
   wrap.append(el('div', { class: 'mapbox glass' }, el('div', { id: 'am-map' }),
@@ -490,14 +504,176 @@ function viewMap(app) {
   wrap.append(el('div', { class: 'dir-grid' }, d.directions.map((r) => el('div', { class: `glass dir ${r.best ? 'best' : ''}` },
     r.best ? el('span', { class: 'badge' }, 'Recommended') : null,
     el('h3', {}, r.title), el('ol', {}, r.steps.map((s) => el('li', {}, s))), el('p', { class: 'muted' }, r.time)))));
-  wrap.append(el('section', { class: 'glass inside' },
-    el('div', {}, el('h3', {}, 'Inside the museum'),
-      el('p', {}, 'We use four levels today. The route goes Lower level → Floor 2 → Floor 1. Floor 4 (dinosaurs) is for another day.'),
-      el('div', { class: 'floors' }, ['LL', '1', '2', '4'].map((f) => el('div', { class: `fl-row f-${f}` }, floorChip(app, f),
-        el('span', {}, d.stops.filter((s) => s.floor === f).map((s) => s.title).join(' · ') || 'Dinosaurs, the Titanosaur, T. rex')))),
-      el('a', { class: 'btn ghost sm', target: '_blank', rel: 'noopener', href: 'https://www.amnh.org/plan-your-visit/map' }, 'Official museum map')),
-    el('img', { src: img(app, 'my_floors.jpg'), alt: 'Museum floor directory', class: 'floorimg', onclick: () => window.open(img(app, 'my_floors.jpg'), '_blank') })));
   return wrap;
+}
+
+/* Inside the museum: our own simplified floor plans (tag/amnh_plans.py) with the route on top. */
+function defaultFloor(app) {
+  const n = nextStop(app), V = app.data.plans.floors;
+  if (!n || app.found.has(n.id)) return V[V.length - 1].id;
+  const v = V.find((f) => f.areas.some((a) => a.stops.includes(n.id)));
+  return (v || V[0]).id;
+}
+function viewPlan(app) {
+  const d = app.data, PL = d.plans;
+  if (!app.floor) app.floor = defaultFloor(app);
+  const F = PL.floors.find((x) => x.id === app.floor) || PL.floors[0];
+  d.stops.forEach((s, k) => { if (!s.n) s.n = k + 1; });
+  const byId = Object.fromEntries(d.stops.map((s) => [s.id, s]));
+  const wrap = el('div', { class: 'planv' });
+  wrap.append(el('div', { class: 'map-head' }, el('h2', { class: 'h2' }, 'Our route inside'),
+    el('p', { class: 'muted' }, 'One number per hall, in the order we walk. Tap a number to see what to find there; pinch to zoom.')));
+  wrap.append(el('div', { class: 'fl-tabs' }, PL.floors.map((x) => el('button', {
+    class: `flt f-${x.id} ${x.id === F.id ? 'on' : ''}`, onclick: () => { if (app.floor !== x.id) { app.floor = x.id; drawMain(app); } } },
+    el('b', {}, x.label), el('small', {}, x.range)))));
+  wrap.append(el('div', { class: 'mapbox glass plan' }, el('div', { id: 'am-plan' }),
+    el('button', { class: 'pl-fit', onclick: () => app.planFit && app.planFit() }, '⤢ Whole floor')));
+  wrap.append(el('div', { class: 'pl-strip' }, F.areas.map((a) => {
+    const first = byId[a.stops[0]];
+    const done = a.stops.every((id) => app.found.has(id));
+    return el('button', { class: `pl-chip ${done ? 'done' : ''}`, 'data-area': a.n, style: { '--c': PART_COL[first && first.part] || '#fff' },
+      onclick: () => { if (app.planArea) app.planArea(a.n); } },
+      el('b', {}, a.n), el('span', {}, a.name));
+  })));
+  const parts = [...new Set(F.route.map((r) => r.part))];
+  wrap.append(el('div', { class: 'pl-legend' },
+    parts.map((k) => { const pt = d.parts.find((x) => x.id === k); return pt ? el('span', {}, el('i', { style: { background: PART_COL[k] } }), `${pt.when.split(' to ')[0]} ${pt.title}`) : null; }),
+    el('span', {}, el('i', { class: 'k-meet' }, '★'), 'Meeting point'),
+    el('span', {}, el('i', { class: 'k-stairs' }, '⇅'), 'Stairs, ramp or elevator')));
+  wrap.append(el('p', { class: 'note' }, 'A simple plan drawn for this guide from the museum’s own map; spots inside a hall are approximate. ',
+    el('a', { href: PL.source, target: '_blank', rel: 'noopener' }, 'Official museum map (PDF)'), '.'));
+  return wrap;
+}
+
+/* Leaflet can swallow touch taps on markers, so a short tap also counts (and a click, once). */
+function onTap(mk, fn) {
+  let sx = 0, sy = 0, last = 0;
+  const go = () => { const t = Date.now(); if (t - last > 600) { last = t; fn(); } };
+  mk.on('click', go);
+  const attach = () => {
+    const e = mk.getElement && mk.getElement();
+    if (!e || e.__amTap) return;
+    e.__amTap = true;
+    e.addEventListener('pointerdown', (ev) => { sx = ev.clientX; sy = ev.clientY; });
+    // the browser's own click follows a tap and would close a popup at once, so act just after it
+    e.addEventListener('pointerup', (ev) => { if (ev.pointerType !== 'mouse' && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 12) { ev.preventDefault(); setTimeout(go, 320); } });
+  };
+  attach();
+  mk.on('add', attach);
+}
+const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; };
+function planSvg(PL, F) {
+  const W = 1360, H = 1530, B = PL.building;
+  let s = '<defs><pattern id="pl-dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="rgba(255,255,255,.07)"/></pattern></defs>';
+  s += `<rect x="0" y="0" width="${W}" height="${H}" fill="url(#pl-dots)"/>`;
+  s += `<rect x="${B.x}" y="${B.y}" width="${B.w}" height="${B.h}" rx="44" fill="rgba(255,255,255,.035)" stroke="rgba(255,255,255,.16)" stroke-width="3"/>`;
+  for (const st of PL.streets) {
+    s += `<text x="${st.x}" y="${st.y}" transform="rotate(${st.rot} ${st.x} ${st.y})" text-anchor="middle" dominant-baseline="middle" font-family="Inter, system-ui, sans-serif" font-size="30" font-weight="600" letter-spacing="3" fill="rgba(167,177,216,.75)">${esc(st.name.toUpperCase())}</text>`;
+  }
+  for (const h of F.halls) {
+    const c = h.part ? PART_COL[h.part] : null;
+    const fill = c ? hexA(c, h.ring ? 0.05 : 0.17) : 'rgba(255,255,255,.05)';
+    const stroke = c ? hexA(c, 0.7) : 'rgba(255,255,255,.18)';
+    if (h.r) {
+      s += `<circle cx="${h.cx}" cy="${h.cy}" r="${h.r}" fill="${fill}" stroke="${stroke}" stroke-width="${h.ring ? 10 : 4}"${h.ring ? ' stroke-dasharray="4 14" stroke-linecap="round"' : ''}/>`;
+    } else {
+      s += `<rect x="${h.x}" y="${h.y}" width="${h.w}" height="${h.h}" rx="${Math.min(22, h.h / 3)}" fill="${fill}" stroke="${stroke}" stroke-width="${c ? 4 : 2.5}"/>`;
+    }
+  }
+  return s;
+}
+
+function initPlan(app) {
+  const d = app.data, PL = d.plans;
+  const F = PL.floors.find((x) => x.id === app.floor) || PL.floors[0];
+  loadLeaflet().then((L) => {
+    const box = app.am.querySelector('#am-plan');
+    if (!box) return;
+    const W = 1360, H = 1530, ll = (p) => [-p[1], p[0]];
+    const map = L.map(box, { crs: L.CRS.Simple, minZoom: -3, maxZoom: 1.5, zoomSnap: 0.125, zoomDelta: 0.5, attributionControl: false, zoomControl: false,
+      scrollWheelZoom: false, maxBounds: [[-H - 150, -150], [150, W + 150]], maxBoundsViscosity: 0.9 });
+    const all = F.fit ? [[F.fit[0], F.fit[1]], [F.fit[2], F.fit[3]]] : [...F.areas.map((p) => [p.x, p.y]), ...F.route.flatMap((r) => r.pts)];
+    const fit = () => map.fitBounds(L.latLngBounds(all.map(ll)), { padding: [6, 6] });
+    fit();
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.innerHTML = planSvg(PL, F);
+    L.svgOverlay(svg, [[-H, 0], [0, W]], { interactive: false }).addTo(map);
+    if (!app.touch) L.control.zoom({ position: 'bottomright' }).addTo(map);   // phones pinch
+    const quiet = { interactive: false, keyboard: false };
+    for (const h of F.halls) {
+      if (!h.name) continue;
+      const x = h.lx ?? (h.r ? h.cx : h.x + h.w / 2), y = h.ly ?? (h.r ? h.cy : h.y + h.h / 2);
+      L.marker(ll([x, y]), { ...quiet, icon: L.divIcon({ className: `pl-lab ${h.part ? 'on' : 'faint'} ${h.la === 'l' ? 'la-l' : ''}`, html: `<span>${esc(h.name).replace(/\n/g, '<br>')}</span>`, iconSize: [0, 0] }) }).addTo(map);
+    }
+    for (const seg of F.route) {
+      const c = PART_COL[seg.part] || '#fff', pts = seg.pts.map(ll);
+      L.polyline(pts, { ...quiet, color: '#050817', weight: 11, opacity: 0.6, lineCap: 'round', lineJoin: 'round' }).addTo(map);
+      L.polyline(pts, { ...quiet, color: c, weight: 6, opacity: 1, lineCap: 'round', lineJoin: 'round' }).addTo(map);
+      L.polyline(pts, { ...quiet, color: '#ffffff', weight: 2.5, opacity: 0.95, dashArray: '1 16', lineCap: 'round', className: 'pl-flow' }).addTo(map);
+      for (let i = 0; i < seg.pts.length - 1; i++) {
+        const a = seg.pts[i], b = seg.pts[i + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (len < 75) continue;
+        const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+        L.marker(ll([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]), { ...quiet, icon: L.divIcon({ className: 'pl-arr',
+          html: `<i style="transform:rotate(${ang}deg);background:${c}"></i>`, iconSize: [18, 18], iconAnchor: [9, 9] }) }).addTo(map);
+      }
+    }
+    for (const m of F.marks) {
+      const ic = { meet: '★', up: '↑', down: '↓', door: '▭', sub: 'BC' }[m.kind] || '•';
+      const mk0 = L.marker(ll([m.x, m.y]), { title: m.title || m.label || '', icon: L.divIcon({ className: '', html: `<div class="pl-mark k-${m.kind} s-${m.side || 'r'}"><i>${m.kind === 'meet' && m.label ? `★ ${esc(m.label)}` : ic}</i>${m.label && m.kind !== 'meet' ? `<span>${esc(m.label)}</span>` : ''}</div>`,
+        iconSize: [24, 24], iconAnchor: [12, 12] }) }).addTo(map).bindPopup(esc(m.text || m.label));
+      onTap(mk0, () => mk0.openPopup());
+    }
+    const byId = Object.fromEntries(d.stops.map((s) => [s.id, s]));
+    app.planMarks = {};
+    const openArea = (a) => {
+      const ss = a.stops.map((id) => byId[id]).filter(Boolean);
+      const mk = app.planMarks[a.n];
+      if (ss.length === 1) { openSheet(app, ss[0].id); return; }
+      const card = el('div', { class: 'pl-pop' }, el('div', { class: 'pp-h' }, el('b', {}, `${a.n} · ${a.name}`), el('small', {}, a.time)),
+        ss.map((s) => el('button', { class: `pp-row ${app.found.has(s.id) ? 'done' : ''}`, onclick: (e) => { e.stopPropagation(); map.closePopup(); openSheet(app, s.id); } },
+          el('i', { style: { background: PART_COL[s.part] || '#fff' } }, s.n), el('span', {}, s.title), el('em', {}, app.found.has(s.id) ? '✓' : '›'))));
+      L.popup({ className: 'pl-popup', closeButton: true, autoPanPadding: [20, 20], maxWidth: 280, minWidth: 220 })
+        .setLatLng(mk.getLatLng()).setContent(card).openOn(map);
+    };
+    for (const a of F.areas) {
+      const first = byId[a.stops[0]];
+      const mk = L.marker(ll([a.x, a.y]), { riseOnHover: true, icon: L.divIcon({ className: '',
+        html: `<div class="pl-stop" style="--c:${PART_COL[first && first.part] || '#fff'}">${a.n}${a.cap ? `<span class="pl-cap ${a.capSide || ''}">${esc(a.cap)}</span>` : ''}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] }) }).addTo(map);
+      onTap(mk, () => openArea(a));
+      app.planMarks[a.n] = mk;
+    }
+    app.planArea = (n) => { const a = F.areas.find((q) => q.n === n); if (!a) return; map.setView(ll([a.x, a.y]), Math.max(map.getZoom(), app.planZ + 0.75), { animate: true }); setTimeout(() => openArea(a), 280); };
+    app.planFit = fit;
+    fit();
+    const labels = () => box.classList.toggle('zin', map.getZoom() >= Math.min(app.planZ + 0.5, -1.3));
+    map.on('zoomend', labels);
+    app.plan = map;
+    refreshPlan(app);
+    setTimeout(() => { map.invalidateSize(); fit(); app.planZ = map.getZoom(); labels(); }, 200);
+    app.planZ = map.getZoom(); labels();
+  }).catch(() => {
+    const box = app.am.querySelector('#am-plan');
+    if (box) box.innerHTML = '<div class="maperr">The floor plan could not load here. Use the official museum map below.</div>';
+  });
+}
+function refreshPlan(app) {
+  if (!app.planMarks || !app.data.plans) return;
+  const n = nextStop(app);
+  const F = app.data.plans.floors.find((x) => x.id === app.floor);
+  if (!F) return;
+  for (const a of F.areas) {
+    const mk = app.planMarks[a.n];
+    const e = mk && mk.getElement && mk.getElement(); const dv = e && e.querySelector('.pl-stop');
+    const done = a.stops.every((id) => app.found.has(id));
+    if (dv) {
+      dv.classList.toggle('done', done);
+      dv.classList.toggle('next', !!n && !app.found.has(n.id) && a.stops.includes(n.id));
+    }
+    const chip = app.am.querySelector(`.pl-chip[data-area="${a.n}"]`);
+    if (chip) chip.classList.toggle('done', done);
+  }
 }
 
 function loadLeaflet() {

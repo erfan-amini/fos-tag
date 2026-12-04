@@ -428,3 +428,83 @@
 .am .a2hs-card .warn { padding: 8px 10px; border-radius: 12px; background: rgba(255,143,107,.14); border: 1px solid rgba(255,143,107,.4); }
 .am .a2hs-card ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; font-size: 15px; }
 .am .a2hs-card .btn { margin-top: 16px; }
+
+/* ---------------------------------------------------------------- Map tab: inside the museum (floor plans) */
+.am .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(255,255,255,.06); border: 1px solid var(--line); margin: 4px 0 14px; }
+.am .seg button { border: 0; background: none; padding: 9px 6px; border-radius: 10px; font: 600 14px var(--body); color: var(--mute); }
+.am .seg button.on { background: linear-gradient(135deg, var(--gold), #ffb86b); color: #1a1230; }
+.am .fl-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0 0; }
+.am .flt { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); text-align: left; }
+.am .flt b { font: 700 14px var(--head); }
+.am .flt small { font-size: 11px; color: var(--mute); line-height: 1.25; }
+.am .flt.on { border-color: rgba(255,210,122,.75); background: rgba(255,210,122,.12); box-shadow: 0 0 0 1px rgba(255,210,122,.35) inset; }
+.am .flt.on b { color: var(--gold); }
+.am .mapbox.plan { position: relative; }
+.am #am-plan { height: min(62vh, 600px); height: min(60dvh, 600px); width: 100%; background: #0a0f2b; }
+.am .pl-fit { position: absolute; top: 10px; right: 10px; z-index: 500; border: 1px solid var(--line); background: rgba(9,13,36,.88); color: var(--ink); font: 600 12.5px var(--body); padding: 7px 10px; border-radius: 10px; }
+.am #am-plan .leaflet-control-zoom a { background: rgba(9,13,36,.9); color: var(--ink); border-color: var(--line); }
+.am .pl-lab { pointer-events: none; }
+.am .pl-lab span { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font: 600 11px var(--body); letter-spacing: .01em;
+  color: #fff; text-shadow: 0 1px 3px #050817, 0 0 8px #050817; }
+.am .pl-lab.faint span { font-weight: 500; font-size: 10px; color: rgba(167,177,216,.85); display: none; }
+.am .zin .pl-lab.faint span { display: block; }
+.am .zin .pl-lab span { font-size: 12.5px; }
+.am .pl-arr i { display: block; width: 18px; height: 18px; clip-path: polygon(10% 8%, 95% 50%, 10% 92%, 32% 50%); filter: drop-shadow(0 0 2px #050817); }
+.am .pl-flow { animation: plflow 1.3s linear infinite; }
+@keyframes plflow { to { stroke-dashoffset: -34; } }
+.am .pl-stop { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #0b1130;
+  font: 800 14px var(--head); border: 2.5px solid #fff; box-shadow: 0 3px 10px rgba(0,0,0,.55); position: relative; }
+.am .pl-stop.done { opacity: .55; }
+.am .pl-stop.done::after { content: '✓'; position: absolute; right: -6px; top: -6px; width: 16px; height: 16px; border-radius: 50%; background: #1fbf75; color: #fff; font: 800 10px/16px var(--body); text-align: center; }
+.am .pl-stop.next { animation: plnext 1.6s ease-out infinite; }
+@keyframes plnext { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,.75), 0 3px 10px rgba(0,0,0,.55); } 100% { box-shadow: 0 0 0 16px rgba(255,255,255,0), 0 3px 10px rgba(0,0,0,.55); } }
+.am .pl-mark { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.am .pl-mark i { flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font: 800 14px var(--body); font-style: normal;
+  background: #1b2350; color: #fff; border: 2px solid rgba(255,255,255,.75); box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+.am .pl-mark span { font: 600 11px var(--body); color: #fff; background: rgba(5,8,23,.78); padding: 2px 6px; border-radius: 6px; }
+.am .pl-mark.k-meet i { background: var(--gold); color: #1a1230; border-color: #fff; border-radius: 50%; }
+.am .pl-mark.k-meet span { color: var(--gold); }
+.am .pl-mark.k-sub i { font-size: 9.5px; background: #2850ad; border-radius: 50%; }
+.am .pl-mark.k-door i { font-size: 11px; opacity: .8; }
+.am .pl-mark.k-door span { opacity: .8; }
+.am .pl-strip { display: flex; gap: 8px; overflow-x: auto; padding: 12px 2px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.am .pl-strip::-webkit-scrollbar { display: none; }
+.am .pl-chip { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-size: 13px; }
+.am .pl-chip b { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #0b1130; font: 800 12px var(--head); }
+.am .pl-chip.done { opacity: .6; }
+.am .pl-chip.done b::after { content: ' ✓'; }
+.am .pl-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 2px 0; font-size: 12.5px; color: var(--mute); }
+.am .pl-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.am .pl-legend i { display: inline-grid; place-items: center; width: 22px; height: 6px; border-radius: 3px; font-style: normal; }
+.am .pl-legend i.k-meet { width: 18px; height: 18px; border-radius: 50%; background: var(--gold); color: #1a1230; font-size: 11px; }
+.am .pl-legend i.k-stairs { width: 18px; height: 18px; border-radius: 5px; background: #1b2350; color: #fff; font-size: 11px; border: 1px solid rgba(255,255,255,.6); }
+.am .planv .note a { color: var(--sky); }
+.am .pl-lab.la-l span { transform: translate(0, -50%); text-align: left; }
+.am .pl-lab span { text-align: center; line-height: 1.15; }
+.am .pl-stop { width: 26px; height: 26px; font-size: 12.5px; border-width: 2px; }
+.am .pl-mark i { width: 24px; height: 24px; font-size: 13px; }
+.am .pl-mark.k-meet i { width: auto; min-width: 24px; padding: 0 8px; border-radius: 999px; font: 800 12px var(--body); white-space: nowrap; }
+.am .pl-mark.s-l { flex-direction: row-reverse; transform: translateX(calc(-100% + 24px)); }
+.am .pl-mark.s-t { flex-direction: column-reverse; align-items: center; transform: translate(calc(-50% + 12px), calc(-100% + 24px)); }
+.am .pl-mark.s-b { flex-direction: column; align-items: center; transform: translateX(calc(-50% + 12px)); }
+.am .pl-mark.k-meet.s-t { transform: translate(calc(-50% + 12px), 0); }
+.am .pl-stop { width: 30px; height: 30px; font-size: 14.5px; }
+.am #am-plan .leaflet-popup-content-wrapper { background: #121a45; color: var(--ink); border: 1px solid rgba(255,255,255,.22); border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.55); }
+.am #am-plan .leaflet-popup-tip { background: #121a45; }
+.am #am-plan .leaflet-popup-content { margin: 10px 12px; font: 500 13px/1.4 var(--body); }
+.am #am-plan a.leaflet-popup-close-button { color: var(--mute); }
+.am .pl-pop .pp-h { display: flex; flex-direction: column; padding-right: 14px; margin-bottom: 4px; }
+.am .pl-pop .pp-h b { font: 700 14px var(--head); }
+.am .pl-pop .pp-h small { color: var(--mute); font-size: 11.5px; }
+.am .pl-pop .pp-row { display: grid; grid-template-columns: 24px 1fr auto; gap: 8px; align-items: center; width: 100%; margin-top: 6px; padding: 8px;
+  border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,.06); text-align: left; font: 600 13px var(--body); color: var(--ink); }
+.am .pl-pop .pp-row i { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: #0b1130; font: 800 11.5px var(--head); font-style: normal; }
+.am .pl-pop .pp-row em { font-style: normal; color: var(--gold); font-weight: 800; }
+.am .pl-pop .pp-row.done { opacity: .6; }
+.am .pl-pop .pp-row.done em { color: #1fbf75; }
+.am .fl-tabs { grid-template-columns: 1fr 1fr; }
+.am .pl-cap { position: absolute; top: calc(100% + 3px); left: 50%; transform: translateX(-50%); white-space: nowrap; font: 700 10.5px var(--body);
+  color: #fff; background: rgba(5,8,23,.85); border: 1px solid rgba(255,255,255,.25); padding: 1px 6px; border-radius: 6px; pointer-events: none; }
+.am .pl-cap.t { top: auto; bottom: calc(100% + 3px); }
+.am .pl-cap.l { top: 50%; left: auto; right: calc(100% + 4px); transform: translateY(-50%); }
+.am .pl-fit { top: auto; right: auto; bottom: 10px; left: 10px; }
