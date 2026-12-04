@@ -5,7 +5,7 @@ The screens are one browser component (tag/amnh_ui/); the content is tag/amnh_co
 floor plans are tag/amnh_plans.py. Map first: two maps, one number per hall (spring 2027 version).
 The AI guide was taken out on Dec 3, 2026 at Erfan's request.
 Dec 4, 2026: colour by floor with a floor tag on each hall, a snack break, a desktop version chosen by device, a title on top.
-Dec 4, 2026: the "Find Prof" tab. Students message Prof (it reaches his phone through ntfy.sh) and see where he is,
+Dec 4, 2026: the "Find Dr. Amini" tab. Students message him (it reaches his phone through ntfy.sh) and see where he is,
 with walking steps from their hall. He sets his spot in a staff view opened with a PIN.
 Secrets (Streamlit Cloud, app settings): NTFY_TOPIC (his private ntfy topic; his spot is kept in NTFY_TOPIC + "-where")
 and STAFF_PIN. Without them the tab says messages are off.

@@ -170,9 +170,9 @@ LUNCH = {
 SNACK = {"title": "Snack break between Part 1 and Part 2",
          "text": "Food Court on the lower level (opens 10:45). No food or drink in the halls."}
 
-# the "Dr. Amini" tab: what students call him, and the meeting points he can share as his spot
+# the "Find Dr. Amini" tab: what students call him, and the meeting points he can share as his spot
 CONTACT = {
-    "name": "Prof",                          # students see "Find Prof" and "Message Prof"
+    "name": "Dr. Amini",                     # students see "Find Dr. Amini" and "Message Dr. Amini"
     "emergency": "In an emergency, find any museum staff member or call 911.",
     "quick": ["I'm running late", "I'm lost", "I can't find the group", "I'm leaving early"],
     "places": {"9:45": "81st Street entrance", "10:55": "Full Moon sign (planetarium)", "1:00": "Gilder Center doors"},

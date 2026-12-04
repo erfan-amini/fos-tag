@@ -13,11 +13,13 @@ const LEAFLET_CSS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
 const LEAFLET_JS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
 const TABS = [
   { id: 'map', label: 'Map', icon: '⌖' },
-  { id: 'prof', label: 'Find Prof', icon: '🙋' },
+  { id: 'prof', label: 'Find', icon: '', svg: 'person' },        // the label becomes "Find Dr. Amini" (CONTACT name)
   { id: 'info', label: 'Lunch & info', icon: '☰' },
 ];
 // meeting points Prof can share as his spot (by the map mark that shows them), and where they fall in our order of halls
 const MARK_ORDER = { '9:45': 0.5, '10:55': 1.9, '1:00': 10.5 };
+// a plain line icon (a map pin with a person) for the Find tab, the strip, his pin and the last step
+const ICON_PERSON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="8.3" r="2.3"/><path d="M8.4 13.6a4.2 4.2 0 0 1 7.2 0"/></svg>';
 const DONE_KEY = 'am_done_2027';      // which halls this phone marked "done"
 // colour by floor (Erfan, Dec 4, 2026): every hall, chip and stretch of path takes the colour of its floor
 const FLOOR_COL = { LL: '#9a7cff', 1: '#ff9f43', 2: '#3fa9f5' };
@@ -228,7 +230,8 @@ function drawNav(app) {
     nav.innerHTML = '';
     for (const t of TABS) {
       nav.append(el('button', { class: `tab ${app.tab === t.id ? 'on' : ''}`, onclick: () => setTab(app, t.id) },
-        el('span', { class: 'ic' }, t.icon), el('span', { class: 'lb' }, t.label)));
+        t.svg ? el('span', { class: 'ic svg', html: ICON_PERSON }) : el('span', { class: 'ic' }, t.icon),
+        el('span', { class: 'lb' }, t.id === 'prof' && app.data && app.data.contact ? `Find ${app.data.contact.name}` : t.label)));
     }
   }
 }
@@ -283,10 +286,6 @@ function viewHome(app) {
     el('b', {}, fmt12(x.t)), el('span', { class: 'sh' }, x.short), el('span', { class: 'lg' }, x.title)))));
   wrap.append(el('div', { class: 'parts' }, PL.floors.map((f, k) => el('button', { class: `pt ${app.part === k + 1 ? 'on' : ''}`,
     onclick: () => { if (app.part !== k + 1) { app.part = k + 1; drawMain(app); } } }, el('b', {}, f.label), el('small', {}, f.range)))));
-  wrap.append(el('div', { class: 'prof-wrap' }));
-  setTimeout(() => drawProfStrip(app), 0);
-  if (d.snack) wrap.append(el('div', { class: 'snack' }, el('span', { class: 'sk-i' }, '🍎'),
-    el('span', {}, el('b', {}, d.snack.title), el('small', {}, d.snack.text))));
   const official = LS.get('am_mapstyle', 'simple') === 'museum';
   const setStyle = (v) => { if ((v === 'museum') !== official) { LS.set('am_mapstyle', v); drawMain(app); } };
   wrap.append(el('div', { class: 'mstyle' },
@@ -301,6 +300,11 @@ function viewHome(app) {
     class: `pl-chip ${app.done.has(h.n) ? 'done' : ''}`, 'data-hall': h.n, style: { '--c': hallCol(h) }, onclick: () => openHall(app, h.n) },
     el('b', {}, h.n), el('span', {}, h.name), el('i', { class: 'fl-tag' }, FLOOR_TAG[h.floor])))));
   wrap.append(el('div', { class: 'nextc-wrap' }));
+  // at the bottom (Erfan, Dec 4): where Dr. Amini is, and the snack break
+  wrap.append(el('div', { class: 'prof-wrap' }));
+  setTimeout(() => drawProfStrip(app), 0);
+  if (d.snack) wrap.append(el('div', { class: 'snack' }, el('span', { class: 'sk-i' }, '🍎'),
+    el('span', {}, el('b', {}, d.snack.title), el('small', {}, d.snack.text))));
   wrap.append(el('p', { class: 'note' }, 'Tap a number to see what to find there. ',
     official ? 'Museum map: Floor 1 of the visitor map © American Museum of Natural History; our path drawn on top. '
       : 'A simple plan drawn for this guide from the museum’s own map. ',
@@ -310,11 +314,11 @@ function viewHome(app) {
   // desktop: the map (and its controls) on the left; the day, up next and the halls on the right
   const pick = (sel) => wrap.querySelector(`:scope > ${sel}`);
   const left = el('div', { class: 'hcol map-col' }, el('div', { class: 'map-ctl' }, pick('.parts'), pick('.mstyle')), pick('.mapbox'), pick('.fl-key'));
-  const right = el('aside', { class: 'hcol side-col' }, pick('.prof-wrap'),
+  const right = el('aside', { class: 'hcol side-col' },
     el('h3', { class: 'side-h' }, 'Up next'), pick('.nextc-wrap'),
     el('h3', { class: 'side-h' }, `Halls in Part ${app.part}`), pick('.pl-strip'),
-    pick('.snack'),
     el('h3', { class: 'side-h' }, 'The day'), pick('.sched'),
+    pick('.prof-wrap'), pick('.snack'),
     pick('.note'));
   wrap.innerHTML = '';
   wrap.classList.add('desk');
@@ -527,7 +531,7 @@ function initPlan(app) {
       const at = sp.kind === 'hall' ? areas.find((q) => q.n === sp.n) : marks.find((m) => m.label === sp.label);
       if (!at) return;
       app.profMk = L.marker(ll([at.x, at.y]), { zIndexOffset: 1000, title: `${app.data.contact.name} is here`, icon: L.divIcon({ className: '',
-        html: `<div class="pl-prof"><span>🙋 ${esc(app.data.contact.name)}</span></div>`, iconSize: [0, 0], iconAnchor: [0, 0] }) }).addTo(map);
+        html: `<div class="pl-prof"><span>${ICON_PERSON}${esc(app.data.contact.name)}</span></div>`, iconSize: [0, 0], iconAnchor: [0, 0] }) }).addTo(map);
       onTap(app.profMk, () => setTab(app, 'prof'));
     };
     app.placeProf();
@@ -661,7 +665,7 @@ function viewInfo(app) {
   return wrap;
 }
 
-/* ---------------------------------------------------------------- Find Prof: where he is, directions, a message
+/* ---------------------------------------------------------------- Find Dr. Amini: where he is, directions, a message
    Python sends his last shared spot (data.where, refreshed every 30 s) and the answer to a message (data.ack). */
 const sendEv = (app, type, extra = {}) => {
   const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -694,7 +698,7 @@ function drawProfStrip(app) {
   const sp = whereSpot(app);
   if (!sp) return;
   box.append(el('button', { class: 'prof-strip', style: { '--c': FLOOR_COL[sp.floor] }, onclick: () => setTab(app, 'prof') },
-    el('span', { class: 'ps-i' }, '🙋'),
+    el('span', { class: 'ps-i', html: ICON_PERSON }),
     el('span', { class: 'ps-t' }, el('b', {}, `${app.data.contact.name} is at ${spotTitle(sp)}`),
       el('small', {}, el('i', { class: 'fl-tag', style: { '--c': FLOOR_COL[sp.floor] } }, FLOOR_TAG[sp.floor]), ' ', el('span', { class: 'ago', 'data-t': sp.t }, ago(sp.t)), sp.note ? ` · ${sp.note}` : '')),
     el('em', {}, 'Directions ›')));
@@ -729,7 +733,7 @@ function directions(app, fromN, sp) {
   if (a < b) {   // forward along our path: the same "where to go next" lines as the hall pages
     const steps = d.halls.filter((h) => h.n >= a && h.n < b);
     return el('ol', { class: 'dir-steps' }, steps.map((h) => el('li', {}, el('b', {}, `From ${h.n} · ${h.name}`), el('span', {}, h.next))),
-      el('li', { class: 'end' }, el('b', {}, `${d.contact.name} is at ${spotTitle(sp)}`), sp.note ? el('span', {}, sp.note) : null));
+      el('li', { class: 'end' }, el('i', { class: 'end-i', html: ICON_PERSON }), el('b', {}, `${d.contact.name} is at ${spotTitle(sp)}`), sp.note ? el('span', {}, sp.note) : null));
   }
   // back the way we came (halls 2 and 3 are one-way: the show and the spiral)
   const back = d.halls.filter((h) => h.n < a && h.n > b && h.n >= 4).sort((x, y) => y.n - x.n);
@@ -737,7 +741,7 @@ function directions(app, fromN, sp) {
   return el('ol', { class: 'dir-steps back' },
     el('li', {}, el('b', {}, 'Walk back the way we came'), el('span', {}, back.length ? `Through ${back.map((h) => `${h.n} ${h.name}`).join(', then ')}.` : 'It is the hall just before this one.')),
     toRose ? el('li', {}, el('b', {}, 'Into the Rose Center'), el('span', {}, 'From the Hall of Planet Earth, walk into the Rose Center (the big glass cube with the sphere).')) : null,
-    el('li', { class: 'end' }, el('b', {}, `${d.contact.name} is at ${spotTitle(sp)}`), sp.note ? el('span', {}, sp.note) : null));
+    el('li', { class: 'end' }, el('i', { class: 'end-i', html: ICON_PERSON }), el('b', {}, `${d.contact.name} is at ${spotTitle(sp)}`), sp.note ? el('span', {}, sp.note) : null));
 }
 function drawFind(app) {
   const box = app.am.querySelector('.find-box');
