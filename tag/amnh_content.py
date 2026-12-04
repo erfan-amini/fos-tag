@@ -13,6 +13,8 @@ TRIP = {
     "tz": "America/New_York",
     "title": "FroSci Field Visit",
     "short": "Field visit",
+    "place": "American Museum of Natural History",   # the line under the title
+    "when": "Spring 2027",
     "subtitle": "Frontiers of Science at the American Museum of Natural History",
     "day": "Spring 2027 · date to come",
 }
@@ -71,7 +73,8 @@ HALLS = [
          {"title": "Scales of the Universe", "photo": "web_scales.jpg",
           "text": "Along the glass wall: from atoms to galaxies, with the big sphere as the ruler."},
      ],
-     "next": "The Cosmic Pathway ends on Floor 1 at the base of the sphere. Walk into the Hall of Planet Earth and find the climate change section."},
+     "next": "The Cosmic Pathway ends on Floor 1 at the base of the sphere. Snack break now if you need one (Food Court, lower level). "
+             "Then walk into the Hall of Planet Earth and find the climate change section."},
     {"n": 4, "part": 2, "color": "earth", "name": "Planet Earth: climate change", "floor": "1", "time": "11:45–11:55",
      "line": "Corals, ice and air bubbles: nature keeps records of past climate.",
      "spots": [
@@ -162,6 +165,10 @@ LUNCH = {
              {"item": "Aguas frescas", "note": "sandía (watermelon) and piña (pineapple)"}],
     "note": "We leave the Gilder Center doors together at 1:05; lunch runs until 2:45.",
 }
+
+# a short snack break between Part 1 and Part 2 (Erfan, Dec 4, 2026); the Food Court opens at 10:45 (amnh.org/plan-your-visit/dining)
+SNACK = {"title": "Snack break between Part 1 and Part 2",
+         "text": "Food Court on the lower level (opens 10:45). No food or drink in the halls."}
 
 RULES = [
     "Stay with at least one classmate at all times.",

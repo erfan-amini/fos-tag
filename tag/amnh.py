@@ -4,6 +4,7 @@ A page of the Seminar Kit (/amnh) and also its own app (amnh_app.py), for studen
 The screens are one browser component (tag/amnh_ui/); the content is tag/amnh_content.py and the
 floor plans are tag/amnh_plans.py. Map first: two maps, one number per hall (spring 2027 version).
 The AI guide was taken out on Dec 3, 2026 at Erfan's request.
+Dec 4, 2026: colour by floor with a floor tag on each hall, a snack break, a desktop version chosen by device, a title on top.
 """
 from __future__ import annotations
 
@@ -50,7 +51,7 @@ def _credits() -> dict:
 def _data() -> dict:
     return {
         "trip": C.TRIP, "timeline": C.TIMELINE, "halls": C.HALLS, "places": C.PLACES, "walk": C.WALK,
-        "directions": C.DIRECTIONS, "lunch": C.LUNCH, "rules": C.RULES, "plans": PL.PLANS,
+        "directions": C.DIRECTIONS, "lunch": C.LUNCH, "snack": C.SNACK, "rules": C.RULES, "plans": PL.PLANS,
         "credits": _credits(), "own_credit": C.OWN_PHOTOS, "img": IMG,
     }
 
