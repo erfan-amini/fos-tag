@@ -2,7 +2,7 @@
 
    Map first. Two maps of our own (Part 1, the Rose Center until the end of the Cosmic Pathway; Part 2, the halls),
    one number per hall, the route drawn in order. Tap a number: a few spots to swipe through (a photo and one line
-   each) and an "I'm done here" button that says where to go next. A short schedule sits above the map; the
+   each) and an "I'm done with this hall" button that says where to go next. A short schedule sits above the map; the
    Lunch & info tab holds lunch, the street map and the way to the museum.
    Python sends the content once (tag/amnh_content.py, tag/amnh_plans.py); everything else runs here.
    The fall 2026 version of this file (timeline, one card per stop) is in git history.
@@ -303,7 +303,7 @@ function drawNextCard(app) {
     el('span', { class: 'nn' }, n.n), el('span', {}, el('small', {}, app.done.size ? 'Up next' : 'Start here'), el('b', {}, n.name)), el('em', {}, '›')));
 }
 
-/* ---------------------------------------------------------------- a hall: swipe the spots, then "I'm done here" */
+/* ---------------------------------------------------------------- a hall: swipe the spots, then "I'm done with this hall" */
 function openHall(app, n, replace) {
   const d = app.data, h = hallOf(app, n);
   if (!h) return;
@@ -336,10 +336,10 @@ function openHall(app, n, replace) {
     if (on) app.done.add(n); else app.done.delete(n);
     LS.set(DONE_KEY, [...app.done]);
     e.currentTarget.className = `btn ${on ? 'done' : 'primary'} wide`;
-    e.currentTarget.textContent = on ? '✓ Done here' : 'I’m done here';
+    e.currentTarget.textContent = on ? '✓ Done with this hall' : 'I’m done with this hall';
     wn.classList.toggle('show', on);
     if (on) { confetti(e.currentTarget); setTimeout(() => wn.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 120); }
-  } }, done ? '✓ Done here' : 'I’m done here');
+  } }, done ? '✓ Done with this hall' : 'I’m done with this hall');
   box.append(el('div', { class: 'sheet hall' },
     el('div', { class: 'hall-head' },
       el('span', { class: 'hn', style: { background: col } }, h.n),
