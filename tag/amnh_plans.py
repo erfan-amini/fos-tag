@@ -101,5 +101,6 @@ FLOORS = [   # the two maps (the key keeps its old name): Part 1, the Rose Cente
     },
 ]
 
-PLANS = {"building": BUILDING, "streets": STREETS, "floors": FLOORS,
+PLANS = {"building": BUILDING, "streets": STREETS, "floors": FLOORS, "official": "amnh_map_floor1.jpg",   # the museum's Floor 1 visitor map (Aug 2026), same frame
+        
          "source": "https://www.amnh.org/content/download/385996/5752508/file/English.pdf"}

@@ -11,7 +11,8 @@ from __future__ import annotations
 TRIP = {
     "date": None,                              # "2027-MM-DD" in New York time, once the date is set
     "tz": "America/New_York",
-    "title": "Museum Day",
+    "title": "FroSci Field Visit",
+    "short": "Field visit",
     "subtitle": "Frontiers of Science at the American Museum of Natural History",
     "day": "Spring 2027 · date to come",
 }

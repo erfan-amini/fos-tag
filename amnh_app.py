@@ -11,4 +11,4 @@ from tag import amnh
 
 st.set_page_config(page_title="FroSci", page_icon=str(Path(__file__).parent / "assets" / "img" / "crown.png"),
                    layout="wide", initial_sidebar_state="collapsed")
-st.navigation([st.Page(amnh.render, title="Museum Day", url_path="", default=True)], position="hidden").run()
+st.navigation([st.Page(amnh.render, title="FroSci Field Visit", url_path="", default=True)], position="hidden").run()

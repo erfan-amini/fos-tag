@@ -22,6 +22,6 @@ pages = [
     st.Page(debate.render, title="Debate", url_path="debate"),
     st.Page(datamystery.render, title="Data Mystery", url_path="data-mystery"),
     st.Page(datamystery.render_student, title="Data Mystery", url_path="dm"),
-    st.Page(amnh.render, title="Museum Day", url_path="amnh"),
+    st.Page(amnh.render, title="FroSci Field Visit", url_path="amnh"),
 ]
 st.navigation(pages, position="hidden").run()

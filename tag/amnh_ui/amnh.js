@@ -56,11 +56,11 @@ function daysBetween(a, b) { return Math.round((Date.parse(b + 'T12:00:00Z') - D
 
 function status(d) {
   const now = nyNow(), trip = d.trip.date, tl = d.timeline;
-  if (!trip) return { mode: 'plan', text: 'Museum Day', sub: `${d.trip.day} · meet ${fmt12(tl[0].t)} am, 81st Street entrance` };
+  if (!trip) return { mode: 'plan', text: d.trip.short || 'Field visit', sub: `${d.trip.day} · meet ${fmt12(tl[0].t)} am, 81st Street entrance` };
   const dd = daysBetween(now.date, trip);
-  if (dd > 1) return { mode: 'before', text: `Museum Day is in ${dd} days`, sub: `Meet at ${fmt12(tl[0].t)} am, 81st Street entrance` };
-  if (dd === 1) return { mode: 'before', text: 'Museum Day is tomorrow', sub: `Meet at ${fmt12(tl[0].t)} am, 81st Street entrance` };
-  if (dd < 0) return { mode: 'after', text: 'Thanks for a great Museum Day', sub: 'Come back anytime: the halls are open daily.' };
+  if (dd > 1) return { mode: 'before', text: `Field visit in ${dd} days`, sub: `Meet at ${fmt12(tl[0].t)} am, 81st Street entrance` };
+  if (dd === 1) return { mode: 'before', text: 'Field visit tomorrow', sub: `Meet at ${fmt12(tl[0].t)} am, 81st Street entrance` };
+  if (dd < 0) return { mode: 'after', text: 'Thanks for a great field visit', sub: 'Come back anytime: the halls are open daily.' };
   const m = now.min;
   const first = toMin(tl[0].t);
   if (m < first) {
@@ -69,10 +69,10 @@ function status(d) {
   }
   let cur = -1;
   tl.forEach((x, i) => { if (m >= toMin(x.t) && m < toMin(x.end)) cur = i; });
-  if (cur < 0 && m >= toMin(tl[tl.length - 1].end)) return { mode: 'after', text: 'Thanks for a great Museum Day', sub: 'See you in seminar.' };
+  if (cur < 0 && m >= toMin(tl[tl.length - 1].end)) return { mode: 'after', text: 'Thanks for a great field visit', sub: 'See you in seminar.' };
   const next = tl.findIndex((x) => toMin(x.t) > m);
   const inMin = next >= 0 ? Math.ceil(toMin(tl[next].t) - m) : 0;
-  return { mode: 'live', text: cur >= 0 ? `Now: ${tl[cur].title}` : 'Museum Day', sub: next >= 0 ? `Next: ${tl[next].title} · ${fmt12(tl[next].t)} (in ${inMin} min)` : '', cur, next };
+  return { mode: 'live', text: cur >= 0 ? `Now: ${tl[cur].title}` : 'Field visit', sub: next >= 0 ? `Next: ${tl[next].title} · ${fmt12(tl[next].t)} (in ${inMin} min)` : '', cur, next };
 }
 
 /* ---------------------------------------------------------------- the app */
@@ -190,7 +190,7 @@ function drawTop(app) {
   const top = app.am.querySelector('.am-top');
   top.innerHTML = '';
   top.append(
-    el('div', { class: 'brand', onclick: () => setTab(app, 'map') }, el('span', { class: 'dot' }), el('b', {}, 'Museum Day'), el('small', {}, 'FroSci · AMNH')),
+    el('div', { class: 'brand', onclick: () => setTab(app, 'map') }, el('span', { class: 'dot' }), el('b', {}, app.data.trip.title), el('small', {}, 'AMNH')),
     el('div', { class: 'live' }, el('span', { class: 'pulse' }), el('span', { class: 'lt' }), el('span', { class: 'ls' })),
   );
   tickLive(app);
@@ -249,7 +249,7 @@ function showA2hs(app) {
   const pop = el('div', { class: 'a2hs-pop', onclick: (e) => { if (e.target === pop) close(); } },
     el('div', { class: 'a2hs-card' },
       el('button', { class: 'x', 'aria-label': 'Close', onclick: close }, '✕'),
-      el('h3', {}, 'Museum Day on your home screen'),
+      el('h3', {}, 'FroSci Field Visit on your home screen'),
       el('p', { class: 'muted' }, `The ${HOME_NAME} icon opens the guide on the day, even without this link.`),
       inApp ? el('p', { class: 'warn' }, ios ? 'First open this page in Safari: tap ••• or the compass icon, then “Open in Safari”.' : 'First open this page in Chrome: tap ⋮, then “Open in Chrome”.') : null,
       ios ? el('div', {}, el('h4', {}, 'iPhone (Safari)'), iosSteps)
@@ -267,25 +267,27 @@ function viewHome(app) {
   if (!app.part) { const n = nextHall(app); app.part = n ? n.part : 1; }
   const F = PL.floors[app.part - 1];
   const wrap = el('div', { class: 'home' });
-  if (app.touch && !LS.get('am_a2hs_hide', false)) {
-    wrap.append(el('div', { class: 'a2hs' },
-      el('button', { class: 'a2hs-go', onclick: () => showA2hs(app) }, el('span', { class: 'ic' }, '📲'), 'Add Museum Day to your home screen'),
-      el('button', { class: 'a2hs-x', 'aria-label': 'Hide', onclick: (e) => { LS.set('am_a2hs_hide', true); e.currentTarget.parentElement.remove(); } }, '✕')));
-  }
   // the day, short: one chip per step; a chip with a hall opens it
   wrap.append(el('div', { class: 'sched' }, d.timeline.map((x, i) => el('button', { class: `sc ${x.hall ? 'h' : ''}`, 'data-i': i,
     onclick: () => (x.hall ? openHall(app, x.hall) : setTab(app, 'info')) },
     el('b', {}, fmt12(x.t)), el('span', {}, x.short)))));
   wrap.append(el('div', { class: 'parts' }, PL.floors.map((f, k) => el('button', { class: `pt ${app.part === k + 1 ? 'on' : ''}`,
     onclick: () => { if (app.part !== k + 1) { app.part = k + 1; drawMain(app); } } }, el('b', {}, f.label), el('small', {}, f.range)))));
-  wrap.append(el('div', { class: `mapbox glass plan part-${app.part}`, style: { '--asp': F.aspect || 1 } }, el('div', { id: 'am-plan' }),
+  const official = LS.get('am_mapstyle', 'simple') === 'museum';
+  const setStyle = (v) => { if ((v === 'museum') !== official) { LS.set('am_mapstyle', v); drawMain(app); } };
+  wrap.append(el('div', { class: 'mstyle' },
+    el('button', { class: official ? '' : 'on', onclick: () => setStyle('simple') }, 'Simple map'),
+    el('button', { class: official ? 'on' : '', onclick: () => setStyle('museum') }, 'Museum map')));
+  wrap.append(el('div', { class: `mapbox glass plan part-${app.part} ${official ? 'official' : ''}`, style: { '--asp': F.aspect || 1 } }, el('div', { id: 'am-plan' }),
     el('button', { class: 'pl-fit', onclick: () => app.planFit && app.planFit() }, '⤢ Fit')));
   wrap.append(el('div', { class: 'pl-strip' }, d.halls.filter((h) => h.part === app.part).map((h) => el('button', {
     class: `pl-chip ${app.done.has(h.n) ? 'done' : ''}`, 'data-hall': h.n, style: { '--c': PART_COL[h.color] || '#fff' }, onclick: () => openHall(app, h.n) },
     el('b', {}, h.n), el('span', {}, h.name)))));
   wrap.append(el('div', { class: 'nextc-wrap' }));
-  wrap.append(el('p', { class: 'note' }, 'Tap a number to see what to find there. A simple plan drawn for this guide from the museum’s own map. ',
-    el('a', { href: PL.source, target: '_blank', rel: 'noopener' }, 'Official museum map (PDF)'), '.'));
+  wrap.append(el('p', { class: 'note' }, 'Tap a number to see what to find there. ',
+    official ? 'Museum map: Floor 1 of the visitor map © American Museum of Natural History; our path drawn on top. '
+      : 'A simple plan drawn for this guide from the museum’s own map. ',
+    el('a', { href: PL.source, target: '_blank', rel: 'noopener' }, 'Full museum map (PDF)'), '.'));
   setTimeout(() => drawNextCard(app), 0);
   return wrap;
 }
@@ -435,13 +437,19 @@ function initPlan(app) {
     const all = F.fit ? [[F.fit[0], F.fit[1]], [F.fit[2], F.fit[3]]] : [...F.areas.map((p) => [p.x, p.y]), ...F.route.flatMap((r) => r.pts)];
     const fit = () => map.fitBounds(L.latLngBounds(all.map(ll)), { padding: [6, 6] });
     fit();
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    svg.innerHTML = planSvg(PL, F);
-    L.svgOverlay(svg, [[-H, 0], [0, W]], { interactive: false }).addTo(map);
+    const official = LS.get('am_mapstyle', 'simple') === 'museum' && PL.official;
+    if (official) {
+      // the museum's own Floor 1 map, rendered in the same frame as our plans
+      L.imageOverlay(img(app, PL.official), [[-H, 0], [0, W]], { interactive: false }).addTo(map);
+    } else {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.innerHTML = planSvg(PL, F);
+      L.svgOverlay(svg, [[-H, 0], [0, W]], { interactive: false }).addTo(map);
+    }
     if (!app.touch) L.control.zoom({ position: 'bottomright' }).addTo(map);   // phones pinch
     const quiet = { interactive: false, keyboard: false };
-    for (const h of F.halls) {
+    for (const h of (official ? [] : F.halls)) {
       if (!h.name) continue;
       const x = h.lx ?? (h.r ? h.cx : h.x + h.w / 2), y = h.ly ?? (h.r ? h.cy : h.y + h.h / 2);
       L.marker(ll([x, y]), { ...quiet, icon: L.divIcon({ className: `pl-lab ${h.part ? 'on' : 'faint'} ${h.la === 'l' ? 'la-l' : ''}`, html: `<span>${esc(h.name).replace(/\n/g, '<br>')}</span>`, iconSize: [0, 0] }) }).addTo(map);
