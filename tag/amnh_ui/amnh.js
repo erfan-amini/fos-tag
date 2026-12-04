@@ -349,7 +349,7 @@ function viewToday(app) {
       el('button', { class: 'glass mini-prog', onclick: () => openSheet(app, nextStop(app).id) }, ring(n / tot), el('span', {}, `${n}/${tot} found`))),
     el('p', { class: 'muted lead' }, 'Follow the route one stop at a time, in order. Tap a stop for photos, what to look for and how it links to class.'),
     tl,
-    el('p', { class: 'note' }, 'Can’t come at 9:45? Join us at 11:20 at the Full Moon wall, or at the 11:30 planetarium show.')));
+    el('p', { class: 'note' }, 'Can’t come at 9:45? Join us at 11:25 at the Full Moon wall, or at the 11:30 planetarium show.')));
 
   // units
   wrap.append(el('section', { class: 'block' },
