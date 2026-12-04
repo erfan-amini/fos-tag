@@ -577,3 +577,9 @@
 .am .sheet.hall .sheet-foot { margin-top: auto; grid-template-columns: 1fr; }
 .am .sheet.hall .sheet-foot .btn { font-size: 16px; }
 .am .home .pl-fit { top: 10px; right: 10px; bottom: auto; left: auto; }
+/* halls we don't visit: always named, small and grey */
+.am .pl-lab.faint span, .am .zin .pl-lab.faint span { display: block; font: 500 9px/1.15 var(--body); letter-spacing: .01em; color: rgba(167,177,216,.78);
+  text-shadow: 0 1px 2px #050817; }
+.am .zin .pl-lab.faint span { font-size: 10.5px; }
+.am .pl-lab.on span { font-size: 11.5px; }
+.am .zin .pl-lab.on span { font-size: 13px; }
