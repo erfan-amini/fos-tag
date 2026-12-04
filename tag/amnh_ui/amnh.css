@@ -583,3 +583,78 @@
 .am .zin .pl-lab.faint span { font-size: 10.5px; }
 .am .pl-lab.on span { font-size: 11.5px; }
 .am .zin .pl-lab.on span { font-size: 13px; }
+
+/* ================================================================ light mode (Erfan, Dec 4, 2026)
+   A warm, light page with white cards; the museum maps stay a deep navy panel so the route stands out. */
+.am {
+  --card: #ffffff; --card2: #f3f4fa; --line: rgba(24,32,72,.11);
+  --ink: #161c38; --mute: #5f6789; --gold: #f2a516; --amber: #b86e00; --sky: #1f78d1; --violet: #6b4de6; --green: #1f9d57;
+  --shadow: 0 6px 22px rgba(24,32,72,.07);
+  background: radial-gradient(900px 520px at 92% -10%, rgba(140,110,255,.16), transparent 60%),
+              radial-gradient(700px 480px at -12% 22%, rgba(56,166,255,.13), transparent 60%),
+              radial-gradient(600px 420px at 50% 110%, rgba(255,190,90,.14), transparent 60%),
+              linear-gradient(180deg, #faf8f3 0%, #f3f4f9 100%);
+}
+.am-sky { display: none; }
+.am-top { background: rgba(255,255,255,.86); box-shadow: 0 1px 0 rgba(24,32,72,.05); }
+.am-top .brand .dot { box-shadow: 0 0 10px rgba(31,120,209,.45); }
+.am-bottom { background: rgba(255,255,255,.94); box-shadow: 0 -8px 26px rgba(24,32,72,.08); }
+.am-bottom .tab.on { background: #fff2d6; color: var(--ink); }
+.am-bottom .tab.on .ic { color: var(--amber); text-shadow: none; }
+.am .glass { background: #fff; box-shadow: var(--shadow); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.am .kicker { color: var(--amber); }
+.am .btn { background: #fff; box-shadow: 0 2px 8px rgba(24,32,72,.05); }
+.am .btn.ghost { background: #eef0f8; }
+.am .btn.primary { background: linear-gradient(135deg, #ffc23a, #ff8f4a); color: #24150a; box-shadow: 0 8px 22px rgba(255,140,60,.28); }
+.am .btn.done { color: #fff; background: linear-gradient(135deg, #2fbf6b, #14a38f); }
+@media (min-width: 520px) { .am.phone { box-shadow: 0 0 60px rgba(24,32,72,.12); } }
+@media (min-width: 900px) { .am .vw { background: rgba(255,255,255,.92); } .am.wide .am-tabs .tab { background: rgba(255,255,255,.85); } }
+.am.badge-safe .am-bottom { border-color: var(--line); }
+
+/* home */
+.am .a2hs { background: linear-gradient(135deg, #fff3d9, #e8f3ff); border-color: rgba(242,165,22,.45); }
+.am .a2hs-x { background: rgba(24,32,72,.06); }
+.am .sc { background: #fff; box-shadow: 0 2px 8px rgba(24,32,72,.05); }
+.am .sc b { color: var(--amber); }
+.am .sc.next { border-color: rgba(242,165,22,.9); }
+.am .sc.now { background: linear-gradient(135deg, #ffc23a, #ff9f4a); }
+.am .pt { background: #fff; box-shadow: 0 2px 8px rgba(24,32,72,.05); }
+.am .pt.on { background: linear-gradient(135deg, #fff1d1, #fff8ea); border-color: rgba(242,165,22,.85); box-shadow: 0 0 0 1px rgba(242,165,22,.35) inset, 0 6px 18px rgba(242,165,22,.16); }
+.am .pt.on b { color: var(--amber); }
+/* the map: a deep navy panel on the light page */
+.am .mapbox.plan { background: #0d1438; border: 1px solid #0d1438; box-shadow: 0 14px 34px rgba(13,20,56,.28); }
+.am .plan #am-plan { background: radial-gradient(600px 400px at 80% 0%, rgba(110,198,255,.12), transparent 60%), #0d1438; }
+.am .pl-fit { color: #eef2ff; border-color: rgba(255,255,255,.18); }
+.am #am-plan .leaflet-control-zoom a { color: #eef2ff; border-color: rgba(255,255,255,.18); }
+.am #am-plan .leaflet-popup-content-wrapper { color: #eef2ff; }
+.am .pl-chip { background: #fff; box-shadow: 0 2px 8px rgba(24,32,72,.05); }
+.am .pl-chip b { box-shadow: inset 0 0 0 1.5px rgba(24,32,72,.12); }
+.am .nextc { background: linear-gradient(135deg, color-mix(in srgb, var(--c, #ffd27a) 30%, #fff), #fff); box-shadow: var(--shadow); }
+.am .nextc em { color: var(--amber); }
+.am .nextc .nn { box-shadow: inset 0 0 0 2px rgba(24,32,72,.1); }
+.am .note a { color: var(--sky); }
+
+/* a hall */
+.am-sheet { background: rgba(22,28,56,.38); }
+.am .sheet { background: linear-gradient(180deg, #ffffff, #f6f5f1); border-color: var(--line); }
+.am .sheet.hall .hall-head .x, .am .sheet .x { background: #eef0f8; color: var(--ink); }
+.am .hall-head .hn { box-shadow: 0 4px 12px rgba(24,32,72,.18); }
+.am .hline { color: var(--amber); }
+.am .spot { background: #fff; box-shadow: 0 10px 26px rgba(24,32,72,.1); }
+.am .sp-tx p { color: #3c4466; }
+.am .sp-icon { background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--c) 55%, #fff), color-mix(in srgb, var(--c) 18%, #fff) 75%); }
+.am .sheet.hall .dots i { background: rgba(24,32,72,.18); }
+.am .sheet.hall .dots i.on { background: var(--gold); }
+.am .where-next { background: linear-gradient(135deg, #fff3d6, #ffffff); border-color: rgba(242,165,22,.6); box-shadow: var(--shadow); }
+.am .sheet-foot { background: rgba(255,255,255,.95); border-top-color: var(--line); }
+
+/* home-screen steps */
+.am .a2hs-pop { background: rgba(22,28,56,.38); }
+.am .a2hs-card { background: #fff; box-shadow: 0 30px 80px rgba(24,32,72,.25); }
+.am .a2hs-card .x { background: #eef0f8; }
+.am .a2hs-card h4 { color: var(--sky); }
+
+/* lunch & info */
+.am .legend .walkline { border-top-color: var(--gold); }
+.am .dir.best { border-color: rgba(242,165,22,.6); }
+.am .credits a { color: var(--sky); }

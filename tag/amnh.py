@@ -31,7 +31,7 @@ PAGE_CSS = """<style>
 header[data-testid="stHeader"], [data-testid="stToolbar"], footer {display:none !important;}
 [data-testid="stMainBlockContainer"], .block-container {max-width:none !important; padding:0 !important;}
 [data-testid="stMain"] {padding:0 !important;}
-.stApp {background:#070b1f !important;}
+.stApp {background:#f6f5f1 !important;}
 [data-testid="stVerticalBlock"] {gap:0 !important;}
 </style>"""
 
