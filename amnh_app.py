@@ -1,7 +1,7 @@
 """Museum Day as its own app: the FroSci student guide to the American Museum of Natural History.
 
 Deploy on Streamlit Community Cloud from this repository with this file as the main file. The same guide
-is also a page of the FroSci Seminar Kit at /amnh. For the AI guide, add GEMINI_API_KEY to the app's secrets.
+is also a page of the FroSci Seminar Kit at /amnh.
 """
 from pathlib import Path
 

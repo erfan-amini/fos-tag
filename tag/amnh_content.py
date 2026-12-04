@@ -31,7 +31,7 @@ TIMELINE = [
     {"t": "09:45", "end": "10:00", "kind": "meet", "title": "Meet at the 81st Street entrance",
      "text": "The Rose Center entrance on West 81st Street, under the glass cube. Look for the group.",
      "photo": "web_rose_day.jpg", "go": "map",
-     "day_page": False},   # kept for the header, the AI guide and the map; the day page leaves it out (the Map tab has it)
+     "day_page": False},   # kept for the header and the map; the day page leaves it out (the Map tab has it)
     {"t": "10:00", "end": "10:35", "kind": "explore", "title": "We go in together: the Universe",
      "text": "Hall of the Universe, lower level. Stops 1 to 5.", "photo": "my_universe_floor.jpg", "go": "part:universe"},
     {"t": "10:35", "end": "10:55", "kind": "explore", "title": "Up to Floor 2: size, the Big Bang and time",

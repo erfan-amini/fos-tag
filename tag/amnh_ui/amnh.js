@@ -1,7 +1,8 @@
 /* Museum Day: the FroSci guide to the American Museum of Natural History.
 
    One page that lives in the browser: the day's timeline with a live "now", the route (one stop per card,
-   each with photos, things to look for and a unit link), a street map with the walk to lunch, and an AI guide.
+   each with photos, things to look for and a unit link) and a street map with the walk to lunch.
+   The AI guide (Ask AI tab) was taken out on Dec 3, 2026 at Erfan's request; its code below is no longer reachable.
    Python sends the content once (and the chat when it changes); everything else runs here.
 */
 
@@ -11,7 +12,6 @@ const LEAFLET_JS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
 const TABS = [
   { id: 'today', label: 'The day', icon: '◷' },
   { id: 'map', label: 'Map', icon: '⌖' },
-  { id: 'ask', label: 'Ask AI', icon: '✧' },
   { id: 'info', label: 'Lunch & info', icon: '☰' },
 ];
 const LS = {
@@ -117,7 +117,7 @@ function setHomeName(root, name) {
 function makeApp(root) {
   if (!document.getElementById('am-fonts')) document.head.append(el('link', { id: 'am-fonts', rel: 'stylesheet', href: FONTS }));
   setHomeName(root, HOME_NAME);
-  const app = { root, data: null, tab: ['today', 'map', 'ask', 'info'].includes(LS.get('am_tab', 'today')) ? LS.get('am_tab', 'today') : 'today', found: new Set(LS.get('am_found', [])), sheet: null,
+  const app = { root, data: null, tab: ['today', 'map', 'info'].includes(LS.get('am_tab', 'today')) ? LS.get('am_tab', 'today') : 'today', found: new Set(LS.get('am_found', [])), sheet: null,
     map: null, pendingQ: null, setTrigger: null, sig: {}, draft: '' };
   const am = el('div', { class: 'am' });
   root.append(am);
@@ -421,7 +421,6 @@ function openSheet(app, id, replace) {
         el('div', { class: 'box facts' }, el('h5', {}, 'Did you know?'), el('ul', {}, s.facts.map((t) => el('li', {}, t))))),
       el('div', { class: 'box think', style: { '--u': d.units[s.units[0]].color } }, el('h5', {}, `Think like a scientist · ${d.units[s.units[0]].name}`), el('p', {}, s.think)),
       el('p', { class: 'nav' }, el('b', {}, 'Getting here: '), s.nav),
-      el('button', { class: 'btn ghost wide', onclick: () => { closeSheet(app); app.draft = `Tell me more about the ${s.title}.`; app.askStop = s.id; setTab(app, 'ask'); } }, '✧ Ask the AI guide about this stop'),
       el('div', { class: 'pn' },
         prev ? el('button', { class: 'pv', onclick: () => stepSheet(app, -1) }, el('small', {}, '← Previous'), prev.title) : el('span', {}),
         next ? el('button', { class: 'nx', onclick: () => stepSheet(app, 1) }, el('small', {}, 'Next stop →'), next.title) : el('span', {}))),
