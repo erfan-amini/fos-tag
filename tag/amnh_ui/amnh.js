@@ -13,8 +13,11 @@ const LEAFLET_CSS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
 const LEAFLET_JS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
 const TABS = [
   { id: 'map', label: 'Map', icon: '⌖' },
+  { id: 'prof', label: 'Find Prof', icon: '🙋' },
   { id: 'info', label: 'Lunch & info', icon: '☰' },
 ];
+// meeting points Prof can share as his spot (by the map mark that shows them), and where they fall in our order of halls
+const MARK_ORDER = { '9:45': 0.5, '10:55': 1.9, '1:00': 10.5 };
 const DONE_KEY = 'am_done_2027';      // which halls this phone marked "done"
 // colour by floor (Erfan, Dec 4, 2026): every hall, chip and stretch of path takes the colour of its floor
 const FLOOR_COL = { LL: '#9a7cff', 1: '#ff9f43', 2: '#3fa9f5' };
@@ -153,7 +156,7 @@ function makeApp(root) {
     el('div', { class: 'am-sheet hidden' }),
     el('nav', { class: 'am-bottom' }),
   );
-  setInterval(() => tickLive(app), 15000);
+  setInterval(() => { tickLive(app); refreshAgo(app); }, 15000);
   document.addEventListener('keydown', (e) => { if (app.sheet && e.key === 'Escape') closeSheet(app); });
   window.addEventListener('popstate', () => { if (app.sheet) closeSheet(app, true); });
   return app;
@@ -175,8 +178,11 @@ const floorName = (f) => (f === 'LL' ? 'Lower level' : `Floor ${f}`);
 
 function update(app, data) {
   const first = !app.data;
+  const before = app.data ? JSON.stringify(app.data.where || null) : null;
   app.data = data;
-  if (first) { drawTop(app); drawNav(app); drawMain(app); }
+  if (first) { drawTop(app); drawNav(app); drawMain(app); return; }
+  if (JSON.stringify(data.where || null) !== before) refreshWhere(app); else refreshAgo(app);
+  handleAck(app);
 }
 
 function setTab(app, id) {
@@ -231,8 +237,8 @@ function drawMain(app) {
   main.innerHTML = '';
   main.className = `am-main view-${app.tab}`;
   app.planMarks = null; app.plan = null; app.planArea = null;
-  main.append(app.tab === 'info' ? viewInfo(app) : viewHome(app));
-  if (app.tab === 'info') initMap(app); else initPlan(app);
+  main.append(app.tab === 'info' ? viewInfo(app) : app.tab === 'prof' ? viewProf(app) : viewHome(app));
+  if (app.tab === 'info') initMap(app); else if (app.tab === 'map') initPlan(app);
   tickLive(app);
 }
 
@@ -277,6 +283,8 @@ function viewHome(app) {
     el('b', {}, fmt12(x.t)), el('span', { class: 'sh' }, x.short), el('span', { class: 'lg' }, x.title)))));
   wrap.append(el('div', { class: 'parts' }, PL.floors.map((f, k) => el('button', { class: `pt ${app.part === k + 1 ? 'on' : ''}`,
     onclick: () => { if (app.part !== k + 1) { app.part = k + 1; drawMain(app); } } }, el('b', {}, f.label), el('small', {}, f.range)))));
+  wrap.append(el('div', { class: 'prof-wrap' }));
+  setTimeout(() => drawProfStrip(app), 0);
   if (d.snack) wrap.append(el('div', { class: 'snack' }, el('span', { class: 'sk-i' }, '🍎'),
     el('span', {}, el('b', {}, d.snack.title), el('small', {}, d.snack.text))));
   const official = LS.get('am_mapstyle', 'simple') === 'museum';
@@ -302,7 +310,7 @@ function viewHome(app) {
   // desktop: the map (and its controls) on the left; the day, up next and the halls on the right
   const pick = (sel) => wrap.querySelector(`:scope > ${sel}`);
   const left = el('div', { class: 'hcol map-col' }, el('div', { class: 'map-ctl' }, pick('.parts'), pick('.mstyle')), pick('.mapbox'), pick('.fl-key'));
-  const right = el('aside', { class: 'hcol side-col' },
+  const right = el('aside', { class: 'hcol side-col' }, pick('.prof-wrap'),
     el('h3', { class: 'side-h' }, 'Up next'), pick('.nextc-wrap'),
     el('h3', { class: 'side-h' }, `Halls in Part ${app.part}`), pick('.pl-strip'),
     pick('.snack'),
@@ -511,6 +519,19 @@ function initPlan(app) {
       onTap(mk, () => openHall(app, a.n));
       app.planMarks[a.n] = mk;
     }
+    // Prof's pin, if he has shared where he is and it is on this map
+    app.placeProf = () => {
+      if (app.profMk) { app.profMk.remove(); app.profMk = null; }
+      const sp = whereSpot(app);
+      if (!sp || sp.part !== app.part) return;
+      const at = sp.kind === 'hall' ? areas.find((q) => q.n === sp.n) : marks.find((m) => m.label === sp.label);
+      if (!at) return;
+      app.profMk = L.marker(ll([at.x, at.y]), { zIndexOffset: 1000, title: `${app.data.contact.name} is here`, icon: L.divIcon({ className: '',
+        html: `<div class="pl-prof"><span>🙋 ${esc(app.data.contact.name)}</span></div>`, iconSize: [0, 0], iconAnchor: [0, 0] }) }).addTo(map);
+      onTap(app.profMk, () => setTab(app, 'prof'));
+    };
+    app.placeProf();
+    app.planFocusProf = () => { if (app.profMk) { map.setView(app.profMk.getLatLng(), Math.max(map.getZoom(), app.planZ + 0.5), { animate: true }); box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
     app.planFocus = (n) => {
       const a = areas.find((q) => q.n === n); if (!a) return;
       map.setView(ll([a.x, a.y]), Math.max(map.getZoom(), app.planZ + 0.5), { animate: true });
@@ -640,10 +661,185 @@ function viewInfo(app) {
   return wrap;
 }
 
+/* ---------------------------------------------------------------- Find Prof: where he is, directions, a message
+   Python sends his last shared spot (data.where, refreshed every 30 s) and the answer to a message (data.ack). */
+const sendEv = (app, type, extra = {}) => {
+  const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  if (app.setTrigger) app.setTrigger('ev', { id, type, ...extra });
+  return id;
+};
+function spotList(app) {   // every spot Prof can share, in the order of our day
+  const d = app.data, P = d.contact.places || {};
+  const marks = Object.keys(MARK_ORDER).map((lab) => ({ kind: 'mark', label: lab, name: P[lab] || lab, floor: '1',
+    part: lab === '1:00' ? 2 : 1, order: MARK_ORDER[lab] }));
+  const halls = d.halls.map((h) => ({ kind: 'hall', n: h.n, name: h.name, floor: h.floor, part: h.part, order: h.n }));
+  return [...marks, ...halls].sort((a, b) => a.order - b.order);
+}
+function whereSpot(app) {
+  const w = app.data && app.data.where;
+  if (!w) return null;
+  const sp = spotList(app).find((x) => (w.kind === 'hall' ? x.kind === 'hall' && x.n === w.n : x.kind === 'mark' && x.label === w.label));
+  return sp ? { ...sp, note: w.note || '', t: w.t } : null;
+}
+const spotTitle = (sp) => (sp.kind === 'hall' ? `${sp.n} · ${sp.name}` : sp.name);
+function ago(t) {
+  if (!t) return '';
+  const m = Math.max(0, Math.round((Date.now() / 1000 - t) / 60));
+  return m < 1 ? 'just now' : m === 1 ? '1 min ago' : m < 60 ? `${m} min ago` : `${Math.floor(m / 60)} h ${m % 60} min ago`;
+}
+function drawProfStrip(app) {
+  const box = app.am.querySelector('.prof-wrap');
+  if (!box) return;
+  box.innerHTML = '';
+  const sp = whereSpot(app);
+  if (!sp) return;
+  box.append(el('button', { class: 'prof-strip', style: { '--c': FLOOR_COL[sp.floor] }, onclick: () => setTab(app, 'prof') },
+    el('span', { class: 'ps-i' }, '🙋'),
+    el('span', { class: 'ps-t' }, el('b', {}, `${app.data.contact.name} is at ${spotTitle(sp)}`),
+      el('small', {}, el('i', { class: 'fl-tag', style: { '--c': FLOOR_COL[sp.floor] } }, FLOOR_TAG[sp.floor]), ' ', el('span', { class: 'ago', 'data-t': sp.t }, ago(sp.t)), sp.note ? ` · ${sp.note}` : '')),
+    el('em', {}, 'Directions ›')));
+}
+function refreshAgo(app) { app.am.querySelectorAll('.ago[data-t]').forEach((n) => { n.textContent = ago(Number(n.dataset.t)); }); }
+function refreshWhere(app) {
+  drawProfStrip(app);
+  if (app.placeProf) app.placeProf();
+  if (app.tab === 'prof') drawFind(app);
+}
+function handleAck(app) {
+  const a = app.data.ack;
+  if (!a || a.id === app.lastAck) return;
+  app.lastAck = a.id;
+  if (a.id === app.pendingMsg) {
+    app.pendingMsg = null;
+    const st = app.am.querySelector('.msg-status'), btn = app.am.querySelector('.msg-send');
+    if (st) { st.textContent = a.text; st.className = `msg-status ${a.ok ? 'ok' : 'err'}`; }
+    if (btn) btn.disabled = false;
+    if (a.ok) { const ta = app.am.querySelector('.msg-text'); if (ta) ta.value = ''; LS.set('am_msg_draft', ''); }
+  }
+  if (a.id === app.pendingStaff) {
+    app.pendingStaff = null;
+    if (a.staff === true && app.tryPin) { LS.set('am_staff_pin', app.tryPin); app.tryPin = null; }
+    if (a.staff === false) { LS.set('am_staff_pin', ''); }
+    if (app.tab === 'prof') drawStaff(app, a.text, a.ok);
+  }
+}
+function directions(app, fromN, sp) {
+  const d = app.data, a = fromN, b = sp.order;
+  if (a === b) return el('div', { class: 'dir-steps' }, el('p', {}, `You're in the same hall. Look around for ${d.contact.name}, or send a message below.`));
+  if (a < b) {   // forward along our path: the same "where to go next" lines as the hall pages
+    const steps = d.halls.filter((h) => h.n >= a && h.n < b);
+    return el('ol', { class: 'dir-steps' }, steps.map((h) => el('li', {}, el('b', {}, `From ${h.n} · ${h.name}`), el('span', {}, h.next))),
+      el('li', { class: 'end' }, el('b', {}, `${d.contact.name} is at ${spotTitle(sp)}`), sp.note ? el('span', {}, sp.note) : null));
+  }
+  // back the way we came (halls 2 and 3 are one-way: the show and the spiral)
+  const back = d.halls.filter((h) => h.n < a && h.n > b && h.n >= 4).sort((x, y) => y.n - x.n);
+  const toRose = sp.part === 1 && a >= 4;
+  return el('ol', { class: 'dir-steps back' },
+    el('li', {}, el('b', {}, 'Walk back the way we came'), el('span', {}, back.length ? `Through ${back.map((h) => `${h.n} ${h.name}`).join(', then ')}.` : 'It is the hall just before this one.')),
+    toRose ? el('li', {}, el('b', {}, 'Into the Rose Center'), el('span', {}, 'From the Hall of Planet Earth, walk into the Rose Center (the big glass cube with the sphere).')) : null,
+    el('li', { class: 'end' }, el('b', {}, `${d.contact.name} is at ${spotTitle(sp)}`), sp.note ? el('span', {}, sp.note) : null));
+}
+function drawFind(app) {
+  const box = app.am.querySelector('.find-box');
+  if (!box) return;
+  const d = app.data, C = d.contact, sp = whereSpot(app);
+  box.innerHTML = '';
+  if (!sp) {
+    box.append(el('h2', {}, `Find ${C.name}`),
+      el('p', { class: 'muted' }, `${C.name} hasn't shared where he is right now. Send him a message below.`));
+    return;
+  }
+  box.append(el('h2', {}, `Find ${C.name}`),
+    el('div', { class: 'here', style: { '--c': FLOOR_COL[sp.floor] } },
+      el('span', { class: 'hn' }, sp.kind === 'hall' ? sp.n : '★'),
+      el('div', {}, el('b', {}, spotTitle(sp)),
+        el('small', {}, el('i', { class: 'fl-tag', style: { '--c': FLOOR_COL[sp.floor] } }, FLOOR_TAG[sp.floor]), ` ${floorName(sp.floor)} · updated `, el('span', { class: 'ago', 'data-t': sp.t }, ago(sp.t))),
+        sp.note ? el('p', { class: 'note-h' }, `“${sp.note}”`) : null)),
+    el('button', { class: 'btn ghost', onclick: () => {
+      setTab(app, 'map');
+      if (sp.part !== app.part) { app.part = sp.part; drawMain(app); }
+      const go = (k) => { if (app.planFocusProf && app.profMk) app.planFocusProf(); else if (k < 20) setTimeout(() => go(k + 1), 150); };
+      go(0);
+    } }, 'Show on the map'));
+  const out = el('div', { class: 'dir-out' });
+  const pickHall = (n) => {
+    box.querySelectorAll('.from button').forEach((b) => b.classList.toggle('on', Number(b.dataset.n) === n));
+    out.innerHTML = '';
+    out.append(n ? directions(app, n, sp) : el('p', { class: 'muted' }, 'Ask any museum staff member which hall you are in, or send a message below and say what you see around you.'));
+    app.fromHall = n;
+  };
+  box.append(el('h3', {}, 'Where are you?'),
+    el('div', { class: 'from' }, d.halls.map((h) => el('button', { 'data-n': h.n, style: { '--c': hallCol(h) }, onclick: () => pickHall(h.n) }, el('b', {}, h.n), el('span', {}, h.name))),
+      el('button', { 'data-n': 0, onclick: () => pickHall(0) }, el('b', {}, '?'), el('span', {}, 'Not sure'))),
+    out);
+  if (app.fromHall !== undefined && app.fromHall !== null) pickHall(app.fromHall);
+}
+function viewProf(app) {
+  const d = app.data, C = d.contact;
+  const wrap = el('div', { class: 'prof' });
+  wrap.append(el('section', { class: 'glass find-box' }));
+  // a message to his phone
+  const name = el('input', { class: 'in', placeholder: 'Your name', maxlength: 40, value: LS.get('am_msg_name', ''), autocomplete: 'name' });
+  const phone = el('input', { class: 'in', placeholder: 'Your phone (so he can text you back)', maxlength: 20, type: 'tel', value: LS.get('am_msg_phone', ''), autocomplete: 'tel' });
+  const at = el('select', { class: 'in' }, el('option', { value: '' }, 'Where are you? (optional)'),
+    spotList(app).map((x) => el('option', { value: x.kind === 'hall' ? String(x.n) : x.label }, spotTitle(x))));
+  const text = el('textarea', { class: 'in msg-text', rows: 3, maxlength: 500, placeholder: 'Your message' });
+  text.value = LS.get('am_msg_draft', '');
+  text.addEventListener('input', () => LS.set('am_msg_draft', text.value));
+  const status = el('p', { class: 'msg-status' }, C.on ? '' : 'Messages are not switched on yet.');
+  const send = el('button', { class: 'btn primary wide msg-send', disabled: !C.on, onclick: () => {
+    LS.set('am_msg_name', name.value.trim()); LS.set('am_msg_phone', phone.value.trim());
+    if (!name.value.trim() || !text.value.trim()) { status.textContent = 'Please add your name and a message.'; status.className = 'msg-status err'; return; }
+    send.disabled = true; status.textContent = 'Sending…'; status.className = 'msg-status';
+    app.pendingMsg = sendEv(app, 'msg', { name: name.value, phone: phone.value, at: at.value, text: text.value });
+  } }, `Send to ${C.name}`);
+  wrap.append(el('section', { class: 'glass msg-box' },
+    el('h2', {}, `Message ${C.name}`),
+    el('p', { class: 'muted' }, `Lost, running late or need help? It goes straight to ${C.name}'s phone.`),
+    el('div', { class: 'quick' }, (C.quick || []).map((q) => el('button', { onclick: () => { text.value = q; LS.set('am_msg_draft', q); text.focus(); } }, q))),
+    name, phone, at, text, send, status,
+    el('p', { class: 'sos' }, C.emergency)));
+  wrap.append(el('section', { class: 'staff-box' }));
+  setTimeout(() => { drawFind(app); drawStaff(app); }, 0);
+  return wrap;
+}
+/* the staff view: Prof shares his spot (PIN checked on the server every time) */
+function drawStaff(app, msg, ok) {
+  const box = app.am.querySelector('.staff-box');
+  if (!box) return;
+  const C = app.data.contact;
+  box.innerHTML = '';
+  if (!C.staff) return;
+  const pin = LS.get('am_staff_pin', '');
+  const line = el('p', { class: `msg-status ${ok === undefined ? '' : ok ? 'ok' : 'err'}` }, msg || '');
+  if (!pin) {
+    const inp = el('input', { class: 'in', type: 'password', inputmode: 'numeric', placeholder: 'Staff PIN', autocomplete: 'off' });
+    const open = el('div', { class: 'staff-pin hidden' }, inp,
+      el('button', { class: 'btn', onclick: () => { app.tryPin = inp.value.trim(); app.pendingStaff = sendEv(app, 'pin', { pin: app.tryPin }); line.textContent = 'Checking…'; } }, 'Open'), line);
+    box.append(el('button', { class: 'staff-link', onclick: () => open.classList.toggle('hidden') }, 'Staff'), open);
+    if (msg) open.classList.remove('hidden');
+    return;
+  }
+  const note = el('input', { class: 'in', maxlength: 80, placeholder: 'Note for students (optional), e.g. by the whale’s tail' });
+  const share = (x) => { app.pendingStaff = sendEv(app, 'where', { pin, spot: { kind: x.kind, n: x.n || 0, label: x.label || '' }, note: note.value }); line.textContent = 'Sharing…'; line.className = 'msg-status'; };
+  const cur = whereSpot(app);
+  box.classList.add('glass');
+  box.append(el('h2', {}, 'Staff: share where you are'),
+    el('p', { class: 'muted' }, cur ? `Students see: ${spotTitle(cur)}${cur.note ? ` (“${cur.note}”)` : ''}.` : 'Students don’t see your spot now.'),
+    note,
+    el('div', { class: 'spots-grid' }, spotList(app).map((x) => el('button', { style: { '--c': FLOOR_COL[x.floor] }, onclick: () => share(x) },
+      el('b', {}, x.kind === 'hall' ? x.n : '★'), el('span', {}, x.name)))),
+    el('div', { class: 'wn-btns' },
+      el('button', { class: 'btn ghost', onclick: () => { app.pendingStaff = sendEv(app, 'hide', { pin }); line.textContent = 'Hiding…'; } }, 'Hide my spot'),
+      el('button', { class: 'btn ghost', onclick: () => { LS.set('am_staff_pin', ''); drawStaff(app); } }, 'Close staff view')),
+    line);
+}
+
 /* ---------------------------------------------------------------- entry point */
 export default function (component) {
-  const { data, parentElement } = component;
+  const { data, setTriggerValue, parentElement } = component;
   let app = parentElement.__am;
   if (!app) { app = makeApp(parentElement); parentElement.__am = app; }
+  app.setTrigger = setTriggerValue;
   if (data) update(app, data);
 }

@@ -4,3 +4,4 @@ data/
 .pytest_cache/
 .DS_Store
 keepalive.png
+.streamlit/secrets.toml

@@ -741,3 +741,66 @@
 .am.wide .sheet.hall .spot { flex-basis: 90%; }
 /* lunch & info on a desktop */
 .am.wide .info { max-width: 1200px; margin: 0 auto; }
+
+/* ================================================================ Find Prof (Erfan, Dec 4, 2026) */
+.am .prof { display: grid; gap: 14px; }
+.am .prof section { padding: 16px; border-radius: 18px; border: 1px solid var(--line); }
+.am .prof h2 { margin: 0 0 4px; font: 700 20px var(--head); }
+.am .prof h3 { margin: 14px 0 8px; font: 700 12px var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+.am .prof .muted { margin: 0 0 10px; }
+.am .here { display: grid; grid-template-columns: 48px 1fr; gap: 12px; align-items: center; margin: 10px 0 12px; padding: 12px; border-radius: 16px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c) 22%, #fff), #fff); border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); }
+.am .here .hn { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #0b1130; font: 800 20px var(--head); box-shadow: inset 0 0 0 2px rgba(24,32,72,.1); }
+.am .here b { font: 700 17px var(--head); display: block; }
+.am .here small { color: var(--mute); font-size: 12.5px; }
+.am .here .note-h { margin: 4px 0 0; color: var(--ink); font-size: 14px; }
+.am .from { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.am .from button { display: flex; align-items: center; gap: 8px; padding: 7px 10px 7px 7px; border-radius: 12px; border: 1px solid var(--line); background: #fff; text-align: left; font-size: 13px; line-height: 1.2; color: var(--ink); }
+.am .from button b { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--c, #e9ebf4); color: #0b1130; font: 800 12px var(--head); }
+.am .from button.on { border-color: var(--amber); box-shadow: 0 0 0 2px rgba(242,165,22,.35); background: #fff8ea; }
+.am .dir-out { margin-top: 12px; }
+.am .dir-steps { margin: 0; padding: 0; list-style: none; counter-reset: st; display: grid; gap: 8px; }
+.am .dir-steps li { position: relative; padding: 10px 12px 10px 40px; border-radius: 14px; background: #fff; border: 1px solid var(--line); counter-increment: st; }
+.am .dir-steps li::before { content: counter(st); position: absolute; left: 10px; top: 10px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  background: #eef0f8; color: var(--ink); font: 800 11.5px var(--head); }
+.am .dir-steps li.end { background: #fff2f2; border-color: rgba(229,72,77,.45); }
+.am .dir-steps li.end::before { content: '🙋'; background: none; font-size: 15px; }
+.am .dir-steps b { display: block; font: 700 14px var(--head); margin-bottom: 2px; }
+.am .dir-steps span { font-size: 14px; color: #3c4466; line-height: 1.4; }
+.am .msg-box .in, .am .staff-box .in { width: 100%; box-sizing: border-box; margin: 0 0 8px; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line);
+  background: #fff; font: 500 15px var(--body); color: var(--ink); }
+.am .msg-box textarea.in { resize: vertical; min-height: 84px; }
+.am .quick { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.am .quick button { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line); background: #f3f4fa; font: 600 12.5px var(--body); color: var(--ink); }
+.am .msg-status { min-height: 1em; margin: 8px 2px 0; font-size: 13.5px; color: var(--mute); }
+.am .msg-status.ok { color: var(--green); font-weight: 600; }
+.am .msg-status.err { color: #c62f35; font-weight: 600; }
+.am .btn[disabled] { opacity: .55; }
+.am .sos { margin: 10px 2px 0; font-size: 12.5px; color: var(--mute); }
+.am .staff-box { padding: 0 !important; border: 0 !important; }
+.am .staff-box.glass { padding: 16px !important; border: 1px dashed rgba(24,32,72,.25) !important; }
+.am .staff-link { background: none; border: 0; color: var(--mute); font-size: 12px; text-decoration: underline; padding: 4px 2px; }
+.am .staff-pin { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; margin-top: 6px; }
+.am .staff-pin .in { width: 140px; margin: 0; }
+.am .spots-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+.am .spots-grid button { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 12px; border: 1px solid var(--line); background: #fff; text-align: left; font-size: 13px; color: var(--ink); }
+.am .spots-grid button b { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #0b1130; font: 800 12px var(--head); }
+/* the strip on the map page, and his pin on the map */
+.am .prof-strip { width: 100%; display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center; padding: 9px 12px; border-radius: 14px; text-align: left;
+  background: #fff2f2; border: 1px solid rgba(229,72,77,.4); box-shadow: var(--shadow); color: var(--ink); }
+.am .prof-strip .ps-i { font-size: 22px; }
+.am .prof-strip b { display: block; font: 700 14px var(--head); }
+.am .prof-strip small { color: var(--mute); font-size: 12px; }
+.am .prof-strip em { font-style: normal; font: 700 12.5px var(--body); color: #c62f35; white-space: nowrap; }
+.am .pl-prof { position: absolute; left: 0; bottom: 22px; transform: translateX(-50%); pointer-events: auto; cursor: pointer; }
+.am .pl-prof span { display: block; white-space: nowrap; padding: 4px 9px; border-radius: 999px; background: #e5484d; color: #fff; font: 800 12px var(--body);
+  border: 2px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,.35); animation: profbob 1.6s ease-in-out infinite; }
+.am .pl-prof::after { content: ''; position: absolute; left: 50%; bottom: -7px; width: 10px; height: 10px; background: #e5484d; border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+  transform: translateX(-50%) rotate(45deg); }
+@keyframes profbob { 50% { transform: translateY(-3px); } }
+/* desktop */
+.am.wide .prof { grid-template-columns: 1.1fr 1fr; align-items: start; max-width: 1200px; margin: 0 auto; }
+.am.wide .prof .staff-box { grid-column: 1 / -1; }
+.am.wide .from { grid-template-columns: 1fr 1fr 1fr; }
+.am.wide .spots-grid { grid-template-columns: repeat(4, 1fr); }
+.am.phone .am-bottom .tab .lb { white-space: nowrap; }
